@@ -1,9 +1,10 @@
-const RELEASE = "1.8.9";
-const CACHE_NAME = "jiritsu-navi-github-v26";
+const RELEASE = "1.8.10";
+const CACHE_NAME = "jiritsu-navi-github-v27";
 const APP_ENTRY = new URL("./index.html", self.location.href);
-const APP_PATCH = new URL(`./worksheet-enhancement.js?v=${RELEASE}`, self.location.href);
-const APP_LOCATION = new URL(`./save-location.js?v=${RELEASE}`, self.location.href);
-const APP_CONSULT = new URL(`./consultation.js?v=${RELEASE}`, self.location.href);
+const RELEASE_DIR = `./releases/${RELEASE}/`;
+const APP_PATCH = new URL(`${RELEASE_DIR}worksheet-enhancement.js`, self.location.href);
+const APP_LOCATION = new URL(`${RELEASE_DIR}save-location.js`, self.location.href);
+const APP_CONSULT = new URL(`${RELEASE_DIR}consultation.js`, self.location.href);
 const APP_SHELL = [APP_ENTRY, new URL(`./manifest.webmanifest?v=${RELEASE}`, self.location.href), new URL(`./icon.svg?v=${RELEASE}`, self.location.href), APP_PATCH, APP_LOCATION, APP_CONSULT];
 
 self.addEventListener("install", (event) => {
@@ -19,9 +20,9 @@ async function worksheetResponse(response) {
   if (!response) return new Response("一度オンラインで開くと、オフラインでも使えます。", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   const html = await response.text();
   let scripts = "";
-  if (!html.includes("worksheet-enhancement.js")) scripts += `<script src="./worksheet-enhancement.js?v=${RELEASE}"></script>`;
-  if (!html.includes("save-location.js")) scripts += `<script src="./save-location.js?v=${RELEASE}"></script>`;
-  if (!html.includes("consultation.js")) scripts += `<script src="./consultation.js?v=${RELEASE}"></script>`;
+  if (!html.includes("worksheet-enhancement.js")) scripts += `<script src="${RELEASE_DIR}worksheet-enhancement.js"></script>`;
+  if (!html.includes("save-location.js")) scripts += `<script src="${RELEASE_DIR}save-location.js"></script>`;
+  if (!html.includes("consultation.js")) scripts += `<script src="${RELEASE_DIR}consultation.js"></script>`;
   if (!scripts) return new Response(html, { status: response.status, statusText: response.statusText, headers: response.headers });
   const updated = html.replace(/<\/body>/i, `${scripts}</body>`);
   const headers = new Headers(response.headers);

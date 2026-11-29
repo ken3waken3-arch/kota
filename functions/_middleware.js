@@ -1,0 +1,50 @@
+const RELEASE = "1.8.10";
+const RELEASE_DIR = `/releases/${RELEASE}/`;
+const SCRIPT_FILES = [
+  "worksheet-enhancement.js",
+  "save-location.js",
+  "consultation.js",
+];
+const SCRIPT_HTML = SCRIPT_FILES
+  .map((file) => `<script src="${RELEASE_DIR}${file}"></script>`)
+  .join("");
+
+export async function onRequest(context) {
+  const url = new URL(context.request.url);
+  if (context.request.method !== "GET" || !["/", "/index.html"].includes(url.pathname)) {
+    return context.next();
+  }
+
+  const response = await context.next();
+  if (!response.ok || !response.headers.get("content-type")?.includes("text/html")) {
+    return response;
+  }
+
+  const removeOldEnhancements = {
+    element(element) {
+      element.remove();
+    },
+  };
+  const rewritten = new HTMLRewriter()
+    .on('script[src*="worksheet-enhancement.js"]', removeOldEnhancements)
+    .on('script[src*="save-location.js"]', removeOldEnhancements)
+    .on('script[src*="consultation.js"]', removeOldEnhancements)
+    .on("body", {
+      element(element) {
+        element.append(SCRIPT_HTML, { html: true });
+      },
+    })
+    .transform(response);
+
+  const headers = new Headers(rewritten.headers);
+  headers.set("Cache-Control", "no-cache, no-store, must-revalidate");
+  headers.delete("Content-Length");
+  headers.delete("Content-Encoding");
+  headers.delete("ETag");
+  headers.delete("Content-MD5");
+  return new Response(rewritten.body, {
+    status: rewritten.status,
+    statusText: rewritten.statusText,
+    headers,
+  });
+}
