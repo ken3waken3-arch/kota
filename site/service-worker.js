@@ -1,5 +1,5 @@
-const RELEASE = "1.8.10";
-const CACHE_NAME = "jiritsu-navi-github-v27";
+const RELEASE = "1.8.11";
+const CACHE_NAME = "jiritsu-navi-github-v28";
 const APP_ENTRY = new URL("./index.html", self.location.href);
 const RELEASE_DIR = `./releases/${RELEASE}/`;
 const APP_PATCH = new URL(`${RELEASE_DIR}worksheet-enhancement.js`, self.location.href);

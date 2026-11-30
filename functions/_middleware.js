@@ -1,4 +1,4 @@
-const RELEASE = "1.8.10";
+const RELEASE = "1.8.11";
 const RELEASE_DIR = `/releases/${RELEASE}/`;
 const SCRIPT_FILES = [
   "worksheet-enhancement.js",
