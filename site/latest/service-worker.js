@@ -1,0 +1,54 @@
+const RELEASE = "1.8.14";
+const CACHE_NAME = `jiritsu-navi-latest-v${RELEASE}`;
+const APP_ENTRY = new URL("./index.html", self.location.href);
+const APP_PATCH = new URL(`./worksheet-enhancement.js?v=${RELEASE}`, self.location.href);
+const APP_LOCATION = new URL(`./save-location.js?v=${RELEASE}`, self.location.href);
+const APP_CONSULT = new URL(`./consultation.js?v=${RELEASE}`, self.location.href);
+const APP_SHELL = [APP_ENTRY, new URL(`./manifest.webmanifest?v=${RELEASE}`, self.location.href), new URL(`./icon.svg?v=${RELEASE}`, self.location.href), APP_PATCH, APP_LOCATION, APP_CONSULT];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith("jiritsu-navi-latest-") && key !== CACHE_NAME).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
+});
+
+async function worksheetResponse(response) {
+  if (!response) return new Response("一度オンラインで開くと、オフラインでも使えます。", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  const html = await response.text();
+  const sources = [
+    ["worksheet-enhancement.js", `./worksheet-enhancement.js?v=${RELEASE}`],
+    ["save-location.js", `./save-location.js?v=${RELEASE}`],
+    ["consultation.js", `./consultation.js?v=${RELEASE}`],
+  ];
+  let updated = html;
+  let scripts = "";
+  for (const [name, source] of sources) {
+    const tag = `<script src="${source}"></script>`;
+    const expression = new RegExp(`<script\\b[^>]*src=["'][^"']*${name.replaceAll(".", "\\.")}(?:\\?[^"']*)?["'][^>]*>\\s*<\\/script>`, "gi");
+    const replaced = updated.replace(expression, tag);
+    if (replaced !== updated) updated = replaced;
+    else scripts += tag;
+  }
+  if (scripts) updated = updated.replace(/<\/body>/i, `${scripts}</body>`);
+  const headers = new Headers(response.headers);
+  headers.delete("content-length");
+  headers.delete("content-encoding");
+  headers.delete("etag");
+  headers.set("content-type", "text/html; charset=utf-8");
+  return new Response(updated, { status: response.status, statusText: response.statusText, headers });
+}
+
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== self.location.origin) return;
+  if (request.mode === "navigate") {
+    event.respondWith(fetch(request).then(worksheetResponse).catch(async () => worksheetResponse(await caches.match(APP_ENTRY))));
+    return;
+  }
+  const shellAsset = APP_SHELL.find((asset) => asset.pathname === url.pathname);
+  if (shellAsset) event.respondWith(caches.match(request, { ignoreSearch: true }).then((cached) => cached || fetch(shellAsset)));
+});

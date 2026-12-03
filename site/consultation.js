@@ -8,8 +8,8 @@
       url: ""
     },
     {
-      name: "アプリ内編集資料：統合310カード・教科書第1〜8巻 合本288ページ",
-      note: "教科別支援や基礎学習・SSTを含む編集版です。AI相談では310カードから関連する最大6件と、第1〜8巻の該当ページの短い要点を照合します。元PDF全文や外部検索結果は送信しません。カードは指導検討用の提案で、個々の効果が実証済みという意味ではありません。",
+      name: "アプリ内編集資料：統合310カード・第1〜8巻合本273ページ・教科別例題ワークシート14枚",
+      note: "最新版の合本と別冊例題を照合します。別冊は独自編集の練習例で、原書本文ではありません。AI相談では310カードから関連する最大6件と、質問に合う資料ページの短い要点を使います。元PDF全文や外部検索結果は送信しません。カードや編集例は指導検討用の提案で、個々の効果が実証済みという意味ではありません。",
       url: ""
     },
     {
@@ -114,7 +114,7 @@
 
   const sourceList = document.querySelector(".source-list");
   const topFlag = document.querySelector(".topflag");
-      if (topFlag) topFlag.textContent = "支援カード310件 · 資料照合AI v1.8.13";
+      if (topFlag) topFlag.textContent = "支援カード310件 · 資料照合AI v1.8.14";
   if (sourceList) {
     sourceList.innerHTML = `<p class="source-update-date">出典・編集方針を2026年12月3日に確認。現行資料と検討中資料を区別しています。</p>${SOURCES.map((s) => `<div class="source-item"><strong>${escapeHtml(s.name)}</strong><p>${escapeHtml(s.note)}${s.url ? ` <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">公式資料を開く</a>` : ""}</p></div>`).join("")}`;
     const about = sourceList.closest(".panel");
@@ -132,7 +132,7 @@
     const stages = [...about.querySelectorAll(".detail-stage")];
     const featureStage = stages.find((stage) => stage.querySelector("h4")?.textContent.includes("この増補版でできること"));
     if (featureStage) {
-      featureStage.querySelector("h4").textContent = "この増補版でできること（v1.8.13）";
+      featureStage.querySelector("h4").textContent = "この増補版でできること（v1.8.14）";
       const list = featureStage.querySelector("ul");
       if (list) list.innerHTML = [
         "310件の支援カードを場面・教科から検索し、関連する自立活動の項目を確認する",
