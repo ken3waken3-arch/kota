@@ -139,6 +139,6 @@ export function selectProjectSourceNotes(question, evidence = [], mode = "suppor
   if (subjectOrQuery("技術", /技術|家庭科|調理|製作|道具|測定/.test(q))) add("P8-TECH");
   if (/漢字|読み書き|書けな|足し算|たし算|引き算|ひき算|加法|減法|計算|数を数|簡単な/.test(q)) add("P8-FOUNDATION");
 
-  const order = ["P1-05-06", "P1-08", "P1-28", "P1-04", "P1-20-23", "P1-24-25", "P8-212", "P8-JP", "P8-EN", "P8-MATH", "P8-SCI", "P8-SOC", "P8-PE", "P8-TECH", "P8-FOUNDATION", "P2-SST"];
-  return order.filter((id) => selected.has(id)).map((id) => PROJECT_NOTES.find((note) => note.id === id)).filter(Boolean).slice(0, 7);
+  const order = ["P1-05-06", "P1-08", "P1-28", "P1-04", "P1-20-23", "P1-24-25", "P2-SST", "P8-212", "P8-JP", "P8-EN", "P8-MATH", "P8-SCI", "P8-SOC", "P8-PE", "P8-TECH", "P8-FOUNDATION"];
+  return order.filter((id) => selected.has(id)).map((id) => PROJECT_NOTES.find((note) => note.id === id)).filter(Boolean).slice(0, 10);
 }
