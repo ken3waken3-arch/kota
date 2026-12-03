@@ -114,7 +114,7 @@
 
   const sourceList = document.querySelector(".source-list");
   const topFlag = document.querySelector(".topflag");
-      if (topFlag) topFlag.textContent = "支援カード310件 · 資料照合AI v1.8.16";
+      if (topFlag) topFlag.textContent = "支援カード310件 · 資料照合AI v1.8.17";
   if (sourceList) {
     sourceList.innerHTML = `<p class="source-update-date">出典・編集方針を2026年12月3日に確認。現行資料と検討中資料を区別しています。</p>${SOURCES.map((s) => `<div class="source-item"><strong>${escapeHtml(s.name)}</strong><p>${escapeHtml(s.note)}${s.url ? ` <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">公式資料を開く</a>` : ""}</p></div>`).join("")}`;
     const about = sourceList.closest(".panel");
@@ -132,7 +132,7 @@
     const stages = [...about.querySelectorAll(".detail-stage")];
     const featureStage = stages.find((stage) => stage.querySelector("h4")?.textContent.includes("この増補版でできること"));
     if (featureStage) {
-      featureStage.querySelector("h4").textContent = "この増補版でできること（v1.8.16）";
+      featureStage.querySelector("h4").textContent = "この増補版でできること（v1.8.17）";
       const list = featureStage.querySelector("ul");
       if (list) list.innerHTML = [
         "310件の支援カードを場面・教科から検索し、関連する自立活動の項目を確認する",
@@ -327,13 +327,19 @@
   function findRelevantCards(query, currentMode) {
     const data = extractCards();
     if (!data.length) return [];
-    const searchQuery = cleanSearchQuery(query);
+    const cleanedQuery = cleanSearchQuery(query);
+    const interpersonalQuery = /SST|空気|友達|友人|相手|会話|話し合い|発言|順番|待たず|待つ|割り込|衝動|冗談|からかい|人間関係/.test(cleanedQuery);
+    const searchQuery = interpersonalQuery
+      ? `${cleanedQuery} SST 集団行動 話し合い 発言順 順番を待つ 割り込み`
+      : cleanedQuery;
     const q = normalize(searchQuery);
     if (!q) return [];
     const subjects = subjectHints(searchQuery);
     const allowedSubjects = new Set(subjects);
     const candidates = subjects.length
-      ? data.filter((card) => allowedSubjects.has(cardSubject(card)))
+      ? data.filter((card) => allowedSubjects.has(cardSubject(card)) || (
+        interpersonalQuery && ["人間関係", "心理的な安定", "コミュニケーション"].includes(String(card.area || ""))
+      ))
       : data;
     if (!candidates.length) return [];
 
