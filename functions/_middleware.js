@@ -1,12 +1,11 @@
-const RELEASE = "1.8.12";
-const RELEASE_DIR = `/releases/${RELEASE}/`;
-const SCRIPT_FILES = [
-  "worksheet-enhancement.js",
-  "save-location.js",
-  "consultation.js",
+const RELEASE = "1.8.13";
+const SCRIPT_SOURCES = [
+  "/releases/1.8.12/worksheet-enhancement.js",
+  "/releases/1.8.12/save-location.js",
+  `/releases/${RELEASE}/consultation.js`,
 ];
-const SCRIPT_HTML = SCRIPT_FILES
-  .map((file) => `<script src="${RELEASE_DIR}${file}"></script>`)
+const SCRIPT_HTML = SCRIPT_SOURCES
+  .map((source) => `<script src="${source}"></script>`)
   .join("");
 
 export async function onRequest(context) {

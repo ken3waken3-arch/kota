@@ -9,7 +9,7 @@
     },
     {
       name: "アプリ内編集資料：統合310カード・教科書第1〜8巻 合本288ページ",
-      note: "教科別支援や基礎学習・SSTを含む編集版です。AI相談では310カードから関連する最大4件を照合します。元PDF全文は送信しません。カードは指導検討用の提案で、個々の効果が実証済みという意味ではありません。",
+      note: "教科別支援や基礎学習・SSTを含む編集版です。AI相談では310カードから関連する最大6件と、第1〜8巻の該当ページの短い要点を照合します。元PDF全文や外部検索結果は送信しません。カードは指導検討用の提案で、個々の効果が実証済みという意味ではありません。",
       url: ""
     },
     {
@@ -75,6 +75,7 @@
     .consult-close{border:1px solid #dce5df;background:white;border-radius:10px;padding:8px 12px;color:#41575e;font:inherit;font-weight:700}
     .consult-body{padding:18px 20px 22px;overflow:auto}
     .consult-privacy{border:1px solid #efdcbc;background:#fff8ea;color:#765b32;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.65;margin:0 0 16px}
+    .consult-distinctive{border:1px solid #cfe7df;background:#eff8f4;color:#24564d;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.7;margin:0 0 16px}
     .consult-mode{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}
     .consult-mode button{border:1px solid #cadcd4;border-radius:10px;background:#fff;padding:9px 12px;color:#31544e;font:inherit;font-weight:750}
     .consult-mode button[aria-pressed="true"]{background:#116d65;color:white;border-color:#116d65}
@@ -106,16 +107,16 @@
   let legacyAiText;
   while ((legacyAiText = legacyAiWalker.nextNode())) {
     if (legacyAiText.nodeValue.includes("生成AIではなく")) {
-      legacyAiText.nodeValue = "310カード検索は登録済みの内容を提示します。AI相談では質問と関連カードを送信して具体案を作ります。個人情報は入力しないでください。";
+      legacyAiText.nodeValue = "310カードと第1〜8巻の関連箇所を照合し、複数の支援案を作ります。個人情報は入力しないでください。";
       break;
     }
   }
 
   const sourceList = document.querySelector(".source-list");
   const topFlag = document.querySelector(".topflag");
-  if (topFlag) topFlag.textContent = "支援カード310件 · 教科別ワークシート v1.8.9";
+      if (topFlag) topFlag.textContent = "支援カード310件 · 資料照合AI v1.8.13";
   if (sourceList) {
-    sourceList.innerHTML = `<p class="source-update-date">出典・編集方針を2026年11月27日に確認。現行資料と検討中資料を区別しています。</p>${SOURCES.map((s) => `<div class="source-item"><strong>${escapeHtml(s.name)}</strong><p>${escapeHtml(s.note)}${s.url ? ` <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">公式資料を開く</a>` : ""}</p></div>`).join("")}`;
+    sourceList.innerHTML = `<p class="source-update-date">出典・編集方針を2026年12月3日に確認。現行資料と検討中資料を区別しています。</p>${SOURCES.map((s) => `<div class="source-item"><strong>${escapeHtml(s.name)}</strong><p>${escapeHtml(s.note)}${s.url ? ` <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">公式資料を開く</a>` : ""}</p></div>`).join("")}`;
     const about = sourceList.closest(".panel");
     if (about) {
       const h = about.querySelector(".section-title");
@@ -131,12 +132,12 @@
     const stages = [...about.querySelectorAll(".detail-stage")];
     const featureStage = stages.find((stage) => stage.querySelector("h4")?.textContent.includes("この増補版でできること"));
     if (featureStage) {
-      featureStage.querySelector("h4").textContent = "この増補版でできること（v1.8.9）";
+      featureStage.querySelector("h4").textContent = "この増補版でできること（v1.8.13）";
       const list = featureStage.querySelector("ul");
       if (list) list.innerHTML = [
         "310件の支援カードを場面・教科から検索し、関連する自立活動の項目を確認する",
-        "AIに相談し、関連カードをもとに国語・英語・数学・理科・社会・保健体育・技術家庭の問題・語群・正答付き教材案を作る（オンライン時）",
-        "AIの回答で照合したアプリ内カードと出典を確認する",
+        "AIに相談し、310カードと第1〜8巻の関連箇所を照合した5つの支援案を比較する（オンライン時）",
+        "質問に合わせた国語・英語・数学などのワークシート案と、照合したカード・出典ページを確認する",
         "支援プランを作成し、印刷・コピー・テキスト出力する",
         "児童生徒用A4ワークシートを8形式で作成、編集・保存・印刷する",
         "15・20・45・50分の指導計画を作成・編集・保存・印刷する",
@@ -170,15 +171,16 @@
     <dialog id="consult-dialog" aria-labelledby="consult-title">
       <div class="consult-head"><h2 id="consult-title">支援の相談・ワークシート案</h2><button class="consult-close" type="button" data-consult-close>閉じる</button></div>
       <div class="consult-body">
-        <p class="consult-privacy"><strong>送信内容について</strong><br>質問文と、310件の支援カードから照合した最大4件がCloudflareのAIに送信され、回答作成に使われます。アプリは相談内容を保存せず、元資料PDF全文や外部検索結果は送信しません。児童生徒の氏名、学校名、住所、診断名、個人が推測できる記述は入力しないでください。</p>
+        <p class="consult-privacy"><strong>送信内容について</strong><br>質問文、310件の支援カードから照合した最大6件、第1〜8巻から質問に合うページの短い要点がCloudflareのAIに送信され、回答作成に使われます。アプリは相談内容を保存せず、元資料PDF全文や外部検索結果は送信しません。児童生徒の氏名、学校名、住所、診断名、個人が推測できる記述は入力しないでください。</p>
+        <p class="consult-distinctive"><strong>このアプリならではの回答</strong><br>310件のカードと教科書第1〜8巻から関連箇所を照合し、環境調整・課題の工夫・本人が使う技能など、方向の異なる支援案を5つに整理します。準備が少ない最初の一案と、短い指導例も示します。効果を保証するものではありません。</p>
         <div class="consult-mode" role="group" aria-label="相談内容">
           <button type="button" data-consult-mode="support" aria-pressed="true">支援を相談</button>
           <button type="button" data-consult-mode="worksheet" aria-pressed="false">ワークシート案</button>
         </div>
         <label class="consult-label" for="consult-question">困っている場面や作りたい教材</label>
-        <textarea id="consult-question" maxlength="1500" placeholder="例：小学算数で一桁の足し算はできるが、繰り上がりで混乱します。15分の練習と、答え付きの簡単なワークシート案をください。"></textarea>
-        <p class="consult-hint">学年・教科・できていること・困る場面を短く書くと、具体的な案になります。名前などは書かないでください。</p>
-        <label class="consult-consent"><input type="checkbox" id="consult-anonymous"><span>個人を特定できる情報を含めていないことを確認しました。質問と関連カードがAIに送信されます。</span></label>
+        <textarea id="consult-question" maxlength="1500" placeholder="例：漢字は読めても見本を見て書くと止まります。本人の負担が少ない案を複数、準備の手間と一緒に出してください。"></textarea>
+        <p class="consult-hint">教科・できていること・困る場面・準備にかけられる時間を書くと、案を選びやすくなります。名前などは書かないでください。</p>
+        <label class="consult-consent"><input type="checkbox" id="consult-anonymous"><span>個人を特定できる情報を含めていないことを確認しました。質問、関連カード、資料ページの要点がAIに送信されます。</span></label>
         <button type="button" id="consult-send" class="consult-submit" disabled>相談する</button>
         <p id="consult-status" class="consult-status" role="status" aria-live="polite">AI相談にはインターネット接続が必要です。オフラインではカード検索・ワークシート作成を利用してください。</p>
         <div id="consult-answer" class="consult-answer" hidden></div>
@@ -258,7 +260,7 @@
     answer.hidden = true;
     actions.hidden = true;
     citations.hidden = true;
-    status.textContent = "プロジェクト内の支援カードを照合して回答を作っています…";
+    status.textContent = "310カードと第1〜8巻の関連箇所を照合し、異なる方向の案を整理しています…";
     const evidence = findRelevantCards(text, mode);
     try {
       const response = await fetch("./api/consult", {
@@ -274,7 +276,7 @@
       answer.hidden = false;
       actions.hidden = false;
       printButton.hidden = mode !== "worksheet" || !extractStudentWorksheet(answer.textContent);
-      citations.innerHTML = citationHtml(evidence);
+      citations.innerHTML = citationHtml(data.evidenceCards || evidence, data.projectSources || []);
       citations.hidden = false;
       status.textContent = "回答案です。本人の様子・学校の計画・安全面に照らして調整してください。";
     } catch (error) {
@@ -379,7 +381,7 @@
       return { card: entry.card, score };
     });
     const scored = (hasExactHits ? exactScores : fallbackScores)
-      .filter((entry) => entry.score > 0).sort((a, b) => b.score - a.score).slice(0, 4);
+      .filter((entry) => entry.score > 0).sort((a, b) => b.score - a.score).slice(0, 6);
     return scored.map(({ card }) => ({
       id: String(card.id || "").slice(0, 30), title: String(card.title || "").slice(0, 120),
       area: String(card.area || "").slice(0, 40), subject: String(card.subject || "").slice(0, 30),
@@ -414,11 +416,14 @@
     return [];
   }
 
-  function citationHtml(cards) {
+  function citationHtml(cards, projectSources) {
     const cardText = cards.length
       ? `<strong>照合したアプリ内カード</strong><br>${cards.map((c) => `${escapeHtml(c.id)}「${escapeHtml(c.title)}」— ${escapeHtml(c.source || "出典記載なし")}`).join("<br>")}`
       : "関連する支援カードを十分に特定できませんでした。一般的な提案として扱ってください。";
-    return `${cardText}<br><a href="#" data-consult-about>出典・参考資料を見る</a>`;
+    const sourceText = projectSources.length
+      ? `<br><br><strong>照合したプロジェクト資料</strong><br>${projectSources.map((source) => `${escapeHtml(source.title)} — ${escapeHtml(source.citation)}`).join("<br>")}`
+      : "";
+    return `${cardText}${sourceText}<br><a href="#" data-consult-about>出典・参考資料を見る</a>`;
   }
 
   function normalize(value) { return String(value || "").toLowerCase().replace(/[\s　、。，．・「」『』（）()［］【】!?！？:：;；/／\\]+/g, ""); }

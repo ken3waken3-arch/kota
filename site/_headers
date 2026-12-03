@@ -28,6 +28,9 @@
 /releases/1.8.12/*
   Cache-Control: no-cache, no-store, must-revalidate
 
+/releases/1.8.13/*
+  Cache-Control: no-cache, no-store, must-revalidate
+
 /latest
   Cache-Control: no-cache, no-store, must-revalidate
 

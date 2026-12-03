@@ -1,9 +1,10 @@
-const RELEASE = "1.8.12";
-const CACHE_NAME = "jiritsu-navi-github-v29";
+const RELEASE = "1.8.13";
+const CACHE_NAME = "jiritsu-navi-github-v30";
 const APP_ENTRY = new URL("./index.html", self.location.href);
+const PATCH_RELEASE_DIR = "./releases/1.8.12/";
 const RELEASE_DIR = `./releases/${RELEASE}/`;
-const APP_PATCH = new URL(`${RELEASE_DIR}worksheet-enhancement.js`, self.location.href);
-const APP_LOCATION = new URL(`${RELEASE_DIR}save-location.js`, self.location.href);
+const APP_PATCH = new URL(`${PATCH_RELEASE_DIR}worksheet-enhancement.js`, self.location.href);
+const APP_LOCATION = new URL(`${PATCH_RELEASE_DIR}save-location.js`, self.location.href);
 const APP_CONSULT = new URL(`${RELEASE_DIR}consultation.js`, self.location.href);
 const APP_SHELL = [APP_ENTRY, new URL(`./manifest.webmanifest?v=${RELEASE}`, self.location.href), new URL(`./icon.svg?v=${RELEASE}`, self.location.href), APP_PATCH, APP_LOCATION, APP_CONSULT];
 
@@ -19,12 +20,21 @@ self.addEventListener("activate", (event) => {
 async function worksheetResponse(response) {
   if (!response) return new Response("一度オンラインで開くと、オフラインでも使えます。", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   const html = await response.text();
+  const scriptSources = [
+    ["worksheet-enhancement.js", `${PATCH_RELEASE_DIR}worksheet-enhancement.js`],
+    ["save-location.js", `${PATCH_RELEASE_DIR}save-location.js`],
+    ["consultation.js", `${RELEASE_DIR}consultation.js`],
+  ];
+  let updated = html;
   let scripts = "";
-  if (!html.includes("worksheet-enhancement.js")) scripts += `<script src="${RELEASE_DIR}worksheet-enhancement.js"></script>`;
-  if (!html.includes("save-location.js")) scripts += `<script src="${RELEASE_DIR}save-location.js"></script>`;
-  if (!html.includes("consultation.js")) scripts += `<script src="${RELEASE_DIR}consultation.js"></script>`;
-  if (!scripts) return new Response(html, { status: response.status, statusText: response.statusText, headers: response.headers });
-  const updated = html.replace(/<\/body>/i, `${scripts}</body>`);
+  for (const [name, source] of scriptSources) {
+    const tag = `<script src="${source}"></script>`;
+    const expression = new RegExp(`<script\\b[^>]*src=["'][^"']*${name.replaceAll(".", "\\.")}(?:\\?[^"']*)?["'][^>]*>\\s*<\\/script>`, "gi");
+    const replaced = updated.replace(expression, tag);
+    if (replaced !== updated) updated = replaced;
+    else scripts += tag;
+  }
+  updated = updated.replace(/<\/body>/i, `${scripts}</body>`);
   const headers = new Headers(response.headers);
   headers.delete("content-length");
   headers.delete("content-encoding");
