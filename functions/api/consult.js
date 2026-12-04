@@ -119,7 +119,7 @@ export async function onRequestPost({ request, env }) {
 - 提供された関連カードと資料要点を先に読み、相談場面との一致・不足・別の可能性を分析してから回答する。回答では資料に記載された考え方とAIが場面に当てはめた提案を区別し、各支援案に資料とのつながりを一言添える。資料に明記がない案は「AIの試案」と示す。カードID・内部用資料ID（例：P1-20-23）・ページ番号・出典一覧を本文に書かない。正確な出典はアプリが回答後に表示する。個別の効果が検証済みだとは言わない。
 - 相談文の困り場面を、関連カードの「場面・確認・支援・指導例・評価・避けたい対応」と資料要点に照らして比較する。根拠と提案のつながりは、資料に書かれた内容と今回への当てはめを分けて短く説明する。内部の逐語的な思考過程ではなく、確認できる根拠と結論だけを示す。
 - 具体的な漢字の分解、部首、書き順、字形の例は、質問に対象の字が明記され、正しい説明を確認できる場合だけ出す。対象字が示されていなければ、特定の字を作って例示せず、教師と一字を選んで確かめる案にする。
-- 質問に対象の漢字が明記されていない場合は、部首名や「○○へんに△△」のような構成例を、説明・例え・指導案のどの場所にも一切書かない。実際に扱う一字の見本を使って確かめる案に限定する。
+- 質問に対象の漢字が明記されていない場合は、部首名や「○○へんに△△」のような構成例、特定の字を前提にした右側・左側・上下の部分、画数・筆順を、説明・例え・指導案のどの場所にも書かない。実際に扱う一字の見本を使って確かめる案に限定する。
 - 抽象的な名前（例：「成功体験のコントロール」）を支援案の見出しにしない。教師や本人がその場で実行できる行動を書く。「自信がつく」「意欲が高まる」「不安が下がる」「ハードルが下がる」などの効果を根拠なく約束せず、本人に選択肢や負担を確かめる方法として示す。
 - 提案の効果を断定しない。「有効」「効果的」「改善する」「すぐ変わる」「行動変容が期待できる」など、未検証の因果・効果を示す表現を避け、試行と観察として書く。
 - 対人関係、友達、曖昧な発言、表情、SST、衝動、割り込み等の相談では、大人が具体的な出来事と本人の話を確認し、いじめ・からかい・圧力・安全上の問題を先に点検する。本人の読み違いや特性の問題と決めつけず、必要な環境・関係・大人側の対応を調整する。「空気を読む」ことを目標にせず、合図・役割・次の動きを大人が具体的に共有する。
@@ -226,7 +226,7 @@ function suppressUnspecifiedKanjiComponentExamples(answer, question) {
   const hasExplicitTarget = /(?:漢字|文字|字形)\s*[「『"“]([一-龯々]{1,2})[」』"”]/.test(question);
   if (hasExplicitTarget) return answer;
 
-  const unsupportedComponentDetail = /(?:さんずい|さんすい|にんべん|ぎょうにんべん|きへん|木へん|てへん|手へん|ごんべん|くさかんむり|あめかんむり|うかんむり|たけかんむり|しんにょう|しめすへん|ころもへん|部首|つくり|へんに|[一-龯々]{1,4}へんに[一-龯々]{1,4})/;
+  const unsupportedComponentDetail = /(?:さんずい|さんすい|にんべん|ぎょうにんべん|きへん|木へん|てへん|手へん|ごんべん|くさかんむり|あめかんむり|うかんむり|たけかんむり|しんにょう|しめすへん|ころもへん|部首|つくり|へんに|右側|左側|上側|下側|右半分|左半分|上の部分|下の部分|右の部分|左の部分|[一-龯々]{1,4}の(?:右|左|上|下)(?:側|部分|半分)|[一-龯々]{1,4}へんに[一-龯々]{1,4})/;
   const repaired = answer.split("\n").map((line) => {
     if (/具体的な(?:部首|分解)例は示さず/.test(line)) return "";
     if (!unsupportedComponentDetail.test(line)) return line;
@@ -266,7 +266,11 @@ function filterRepeatedAdditionalIdeas(answer, previousIdeas) {
     kept.push(item);
     if (action) knownActions.push(action);
   }
-  if (!removed) return answer;
+  if (!removed) {
+    if (current.items.length >= 5) return answer;
+    const note = `今回は独立した案が${current.items.length}件でした（最大5案）。数をそろえるための言い換え案は足していません。`;
+    return `${answer.trim()}\n\n${note}`;
+  }
 
   const lines = answer.split(/\r?\n/);
   const header = lines[current.start];
@@ -303,9 +307,13 @@ function filterRepeatedAdditionalIdeas(answer, previousIdeas) {
   return rebuilt.join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
+function isIdeaHeading(line) {
+  return /^\s*(?:#{1,6}\s*)?(?:【\s*)?(?:選べる支援案|前回とは別の支援案|追加の支援案|追加案)(?:\s*】)?/.test(String(line || ""));
+}
+
 function findIdeaSection(answer) {
   const lines = String(answer || "").split(/\r?\n/);
-  const start = lines.findIndex((line) => /【(?:選べる支援案|前回とは別の支援案|追加の支援案|追加案)】/.test(line));
+  const start = lines.findIndex(isIdeaHeading);
   if (start < 0) return null;
   let end = lines.length;
   for (let i = start + 1; i < lines.length; i++) {
@@ -327,7 +335,7 @@ function extractIdeaActions(answer) {
   const lines = String(answer || "").split(/\r?\n/);
   const actions = [];
   for (let i = 0; i < lines.length; i++) {
-    if (!/【(?:選べる支援案|前回とは別の支援案|追加の支援案|追加案)】/.test(lines[i])) continue;
+    if (!isIdeaHeading(lines[i])) continue;
     let end = lines.length;
     for (let j = i + 1; j < lines.length; j++) {
       if (/^\s*【/.test(lines[j]) || /^\s*#{1,6}\s*【/.test(lines[j])) { end = j; break; }
@@ -348,23 +356,29 @@ function extractIdeaActions(answer) {
 
 function ideaAction(lines) {
   const text = Array.isArray(lines) ? lines.join("\n") : String(lines || "");
-  const actionLine = text.split(/\r?\n/).find((line) => /(?:すること|実際にすること)[*]*[：:]/.test(line));
+  const rows = text.split(/\r?\n/);
+  const field = /(?:実際にすること|すること)(?:\s*\*{1,2})?\s*[：:]\s*\*{0,2}\s*(.*)/;
+  const actionLine = rows.map((line) => line.match(field)).find(Boolean);
+  const title = rows[0].replace(/^\s*(?:#{1,6}\s*)?\d+[.．、)]\s*/, "");
   const source = actionLine
-    ? actionLine.replace(/^.*?(?:すること|実際にすること)[*]*[：:]/, "")
-    : text.split(/\r?\n/)[0].replace(/^\s*(?:#{1,6}\s*)?\d+[.．、)]\s*/, "");
+    ? `${title} ${actionLine[1]}`
+    : rows
+      .filter((line, index) => index === 0 || /(?:すること|行動|手立て|方法|練習|調整)[*]*[：:]/.test(line))
+      .join(" ");
   return source.replace(/\*{1,2}/g, "").replace(/[\s　、。，．・「」『』（）()［］【】!?！？:：;；/／\\・]/g, "").trim();
 }
 
 function ideaFamily(action) {
   const text = String(action || "");
   if (/(書く以外|文字カードを選ぶ|タブレット|キーボード|指さす|回答方法|答え方を選|書く方法を選|方法を選んでもら)/.test(text)) return "response-mode";
-  if (/(へんに|部首|形の手掛かり|形のまとまり|一画目|書き出し.*(?:手掛かり|手順)|形.*言葉で確認)/.test(text)) return "shape-cue";
-  if (/(見本.*(?:見|隠|出|置|提示|離)|(?:見|隠)せた見本|再提示)/.test(text)) return "model-access";
+  if (/(見本.*(?:隠|なく|見ず)|何も見ず|見本なしで|手掛かりなしで.{0,8}(?:思い出|想起)|見ないで.{0,10}(?:書|答|再現)|白紙から)/.test(text)) return "retrieval-practice";
+  if (/(へんに|部首|つくり|形の手掛かり|形のまとまり|字形|一画目|書き出し.*(?:手掛かり|手順)|形.{0,12}(?:言葉|説明|目印|確認)|(?:言葉|説明).{0,12}形|書き順|筆順)/.test(text)) return "shape-cue";
+  if (/(見本|手本|模範).{0,24}(?:見|隠|出|置|提示|離|使|選|確認|残|示)|(?:見|隠)せた見本|再提示/.test(text)) return "model-access";
   if (/(漢字.*(?:熟語|言葉|短い文)|(?:熟語|言葉|短い文).*漢字|意味と形を同時)/.test(text)) return "language-context";
-  if (/(一字だけ|一字を選び|一字に絞|一問だけ|量を減|範囲を絞)/.test(text)) return "task-scope";
-  if (/(空書き|指でなぞ|指先で|運筆)/.test(text)) return "motor-practice";
+  if (/(一字だけ|一字を選び|一字に絞|一問だけ|一つずつ|量を減|範囲を絞|小分け|課題を分割)/.test(text)) return "task-scope";
+  if (/(空書き|なぞり書き|指で.{0,12}(?:なぞ|書|動か)|指先で|運筆|書字.{0,8}(?:練習|なぞり|指))/.test(text)) return "motor-practice";
   if (/(できたリスト|記録し|振り返り|進み方を記録)/.test(text)) return "progress-monitoring";
-  if (/(マス目|書く位置|開始位置|位置に印|点を付け)/.test(text)) return "spatial-guide";
+  if (/(マス目|行やマス|書く位置|開始位置|位置に印|点を付け|一文字分.*(?:枠|示)|書く場所)/.test(text)) return "spatial-guide";
   if (/(選択肢の中から|正しい漢字を.*選|見て選ぶ|丸で囲)/.test(text)) return "recognition-check";
   return "";
 }

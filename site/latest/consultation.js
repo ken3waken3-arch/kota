@@ -114,7 +114,7 @@
 
   const sourceList = document.querySelector(".source-list");
   const topFlag = document.querySelector(".topflag");
-      if (topFlag) topFlag.textContent = "支援カード310件 · 資料照合AI v1.8.24";
+      if (topFlag) topFlag.textContent = "支援カード310件 · 資料照合AI v1.8.25";
   if (sourceList) {
     sourceList.innerHTML = `<p class="source-update-date">出典・編集方針は2026年12月3日に確認済み。現行資料と検討中資料を区別しています。</p>${SOURCES.map((s) => `<div class="source-item"><strong>${escapeHtml(s.name)}</strong><p>${escapeHtml(s.note)}${s.url ? ` <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">公式資料を開く</a>` : ""}</p></div>`).join("")}`;
     const about = sourceList.closest(".panel");
@@ -132,11 +132,11 @@
     const stages = [...about.querySelectorAll(".detail-stage")];
     const featureStage = stages.find((stage) => stage.querySelector("h4")?.textContent.includes("この増補版でできること"));
     if (featureStage) {
-      featureStage.querySelector("h4").textContent = "この増補版でできること（v1.8.24）";
+      featureStage.querySelector("h4").textContent = "この増補版でできること（v1.8.25）";
       const list = featureStage.querySelector("ul");
       if (list) list.innerHTML = [
         "310件の支援カードを場面・教科から検索し、関連する自立活動の項目を確認する",
-        "AIに相談し、310カードの場面・確認・支援と第1〜8巻の関連ページ要点を照合。資料の考え方とAIの試案を分けた5案を表示し、必要なら重複を避けた追加案を作る（オンライン時）",
+        "AIに相談し、310カードの場面・確認・支援と第1〜8巻の関連ページ要点を照合。資料の考え方とAIの試案を分けた最大5案を表示し、重複を避けた追加案を最大3回まで作る（オンライン時）",
         "質問に合わせた国語・英語・数学などのワークシート案と、照合したカード・出典ページを確認する",
         "支援プランを作成し、印刷・コピー・テキスト出力する",
         "児童生徒用A4ワークシートを8形式で作成、編集・保存・印刷する",
@@ -172,7 +172,7 @@
       <div class="consult-head"><h2 id="consult-title">支援の相談・ワークシート案</h2><button class="consult-close" type="button" data-consult-close>閉じる</button></div>
       <div class="consult-body">
         <p class="consult-privacy"><strong>送信内容について</strong><br>質問文、310件の支援カードから照合した最大6件、第1〜8巻から質問に合うページの短い要点がCloudflareのAIに送信され、回答作成に使われます。アプリは相談内容を保存せず、元資料PDF全文や外部検索結果は送信しません。児童生徒の氏名、学校名、住所、診断名、個人が推測できる記述は入力しないでください。</p>
-        <p class="consult-distinctive"><strong>このアプリならではの回答</strong><br>310件のカードと教科書第1〜8巻の関連ページ要点を照合します。資料の考え方、まだ確認が必要な点、AIの試案を分けて、方向の異なる5案を表示します。足りない時は「さらに5案」で別の案を2回まで追加できます。各案に根拠とのつながりを付け、出典は回答の下にまとめます。効果を保証するものではありません。</p>
+        <p class="consult-distinctive"><strong>このアプリならではの回答</strong><br>310件のカードと教科書第1〜8巻の関連ページ要点を照合します。資料から確認できる内容、まだ確認が必要な点、AIの試案を分け、違う手立ての案を最大5つ表示します。「さらに5案」で別の案を最大3回追加できます（合計最大20案）。重なる案は除き、案の数をそろえるための言い換えは足しません。各案に根拠とのつながりを付け、出典は回答の下にまとめます。効果を保証するものではありません。</p>
         <div class="consult-mode" role="group" aria-label="相談内容">
           <button type="button" data-consult-mode="support" aria-pressed="true">支援を相談</button>
           <button type="button" data-consult-mode="worksheet" aria-pressed="false">ワークシート案</button>
@@ -209,7 +209,7 @@
   let lastEvidence = [];
   let answerBody = "";
   let additionalIdeaBatches = 0;
-  const MAX_ADDITIONAL_IDEA_BATCHES = 2;
+  const MAX_ADDITIONAL_IDEA_BATCHES = 3;
 
   document.querySelector("[data-consult-close]").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
