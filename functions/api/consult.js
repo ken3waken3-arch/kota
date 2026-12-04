@@ -124,6 +124,7 @@ export async function onRequestPost({ request, env }) {
 - 提案の効果を断定しない。「有効」「効果的」「改善する」「すぐ変わる」「行動変容が期待できる」など、未検証の因果・効果を示す表現を避け、試行と観察として書く。
 - 対人関係、友達、曖昧な発言、表情、SST、衝動、割り込み等の相談では、大人が具体的な出来事と本人の話を確認し、いじめ・からかい・圧力・安全上の問題を先に点検する。本人の読み違いや特性の問題と決めつけず、必要な環境・関係・大人側の対応を調整する。「空気を読む」ことを目標にせず、合図・役割・次の動きを大人が具体的に共有する。
 - 関連カードはID・出典を回答後にアプリが正確に表示する。存在しないカードIDやページ、外部情報を作り上げない。
+- 質問に書かれていない本人の状態（意欲低下、抵抗、不安、迷い、疲れなど）を事実として補わない。「その時の気分で」などの推測を避け、観察できる行動や本人に確かめる質問で表す。
 - 自立活動の正式な6区分27項目に関する制度説明は文部科学省資料を優先する。教科別支援の分類を正式な6区分27項目だと誤認させない。
 - 根拠資料にないことは断定せず、「確認が必要」「試行案」と明記する。効果を保証しない。安全確保が必要なら練習より安全を優先する。
 - 米国資料やUDLは参考枠組みと示し、日本の規則・教育課程として説明しない。
@@ -194,7 +195,10 @@ ${answerFormat}
       .replace(/\bpp?\.?\s*\d+(?:\s*[–—-]\s*\d+)*(?:\s*[,、]\s*\d+(?:\s*[–—-]\s*\d+)*)?/gi, "")
       .trim();
     cleanedAnswer = suppressUnspecifiedKanjiComponentExamples(cleanedAnswer, question);
-    if (mode === "support") cleanedAnswer = filterRepeatedAdditionalIdeas(cleanedAnswer, expandIdeas ? previousIdeas : "");
+    if (mode === "support") {
+      cleanedAnswer = filterRepeatedAdditionalIdeas(cleanedAnswer, expandIdeas ? previousIdeas : "");
+      cleanedAnswer = normalizeUnstatedLearnerStates(cleanedAnswer, question);
+    }
     const answerWithoutModelReferences = normalizeMiniLessonDuration(softenUnverifiedOutcomeClaims(cleanedAnswer, question));
     const cardReferences = evidence.length
       ? evidence.map((card) => `${card.id}「${card.title}」— ${card.source || "出典記載なし"}${card.book_page ? `（合本掲載 p.${card.book_page}）` : ""}`).join("\n")
@@ -241,9 +245,24 @@ function suppressUnspecifiedKanjiComponentExamples(answer, question) {
 
 function softenUnverifiedOutcomeClaims(answer) {
   return answer.replace(
-    /[^。\n]*(?:可能性があります|可能性がある|期待できます|期待されます|高まります|低下します|改善します|減らせます|増やせます|スムーズになります|すぐ変わります|安心感(?:を与え|が得られ|を持て|を感じ|につなが)|不安を和らげ|心理的な?負担を(?:抑え|減らし|軽減)|負担(?:を|が)(?:減|軽|抑)|負担軽減|自信(?:が|を)(?:つ|高)|意欲(?:が|を)(?:高|向上)|集中しやすく|取り組みやすく|思い出しやすく)[^。\n]*。/g,
+    /[^。\n]*(?:可能性があります|可能性がある|期待できます|期待されます|高まります|低下します|改善します|減らせます|増やせます|スムーズになります|すぐ変わります|安心感(?:を与え|が得られ|を持て|を感じ|につなが)|不安を和らげ|心理的な?負担を(?:抑え|減らし|軽減)|負担(?:を|が)(?:減|軽|抑)|負担軽減|ハードル(?:が下が|を下げ|が低く)|自信(?:が|を)(?:つ|高)|意欲(?:が|を)(?:高|向上)|集中しやすく|取り組みやすく|思い出しやすく)[^。\n]*。/g,
     "効果は決めつけず、本人が使いやすいかと負担を確かめながら小さく試す案です。"
   );
+}
+
+function normalizeUnstatedLearnerStates(answer, question) {
+  const q = String(question || "");
+  let text = String(answer || "");
+  const replaceUnlessAsked = (questionPattern, answerPattern, replacement) => {
+    if (!questionPattern.test(q)) text = text.replace(answerPattern, replacement);
+  };
+  replaceUnlessAsked(/意欲|やる気|モチベ/, /(?:書くことへの)?(?:意欲|やる気)(?:が|を)?(?:低下|下が|落ち|低い|ない)(?:している|して|する|とき)?/g, "書き始める前に手が止まる");
+  replaceUnlessAsked(/抵抗|嫌|いや|拒否/, /書くことへの抵抗(?:感)?(?:が|は)?(?:強い|ある|見られる)(?:とき)?/g, "書く前に手が止まるとき");
+  replaceUnlessAsked(/不安|心配|迷い|ためら/, /(?:不安や)?迷いが見える(?:時|とき)|不安が強い(?:時|とき)/g, "選ぶ時や書く時に手が止まるとき");
+  replaceUnlessAsked(/疲|疲労|負担|しんど/, /疲れてしまうとき|疲れやすいとき|疲れが見えるとき/g, "書く量が多いとき");
+  replaceUnlessAsked(/気分|好み|本人の希望/, /その時の気分で/g, "本人の希望を聞いて");
+  text = text.replace(/心理的な?ハードルを下げる/g, "本人の希望と反応を確かめる");
+  return text;
 }
 
 function filterRepeatedAdditionalIdeas(answer, previousIdeas) {
@@ -375,8 +394,8 @@ function ideaFamily(action) {
   if (/(へんに|部首|つくり|形の手掛かり|形のまとまり|字形|一画目|書き出し.*(?:手掛かり|手順)|形.{0,12}(?:言葉|説明|目印|確認)|(?:言葉|説明).{0,12}形|書き順|筆順)/.test(text)) return "shape-cue";
   if (/(見本|手本|模範).{0,24}(?:見|隠|出|置|提示|離|使|選|確認|残|示)|(?:見|隠)せた見本|再提示/.test(text)) return "model-access";
   if (/(漢字.*(?:熟語|言葉|短い文)|(?:熟語|言葉|短い文).*漢字|意味と形を同時)/.test(text)) return "language-context";
-  if (/(一字だけ|一字を選び|一字に絞|一問だけ|一つずつ|量を減|範囲を絞|小分け|課題を分割)/.test(text)) return "task-scope";
-  if (/(空書き|なぞり書き|指で.{0,12}(?:なぞ|書|動か)|指先で|運筆|書字.{0,8}(?:練習|なぞり|指))/.test(text)) return "motor-practice";
+  if (/(一字だけ|一字を選び|一字に絞|一問だけ|一つずつ|量を減|範囲を絞|小分け|課題を分割|書く漢字.{0,20}(?:選|決)|漢字カード.{0,16}(?:選び|選ば|選ん)|候補.{0,12}(?:選|決))/.test(text)) return "task-scope";
+  if (/(空書き|空中.{0,12}(?:指|書|なぞ)|なぞり書き|指で.{0,12}(?:なぞ|書|動か)|指.{0,12}(?:なぞ|書|動か|使)|指先で|運筆|書字.{0,8}(?:練習|なぞり|指))/.test(text)) return "motor-practice";
   if (/(できたリスト|記録し|振り返り|進み方を記録)/.test(text)) return "progress-monitoring";
   if (/(マス目|行やマス|書く位置|開始位置|位置に印|点を付け|一文字分.*(?:枠|示)|書く場所)/.test(text)) return "spatial-guide";
   if (/(選択肢の中から|正しい漢字を.*選|見て選ぶ|丸で囲)/.test(text)) return "recognition-check";
