@@ -1,9 +1,10 @@
-const RELEASE = "1.8.21";
+const RELEASE = "1.8.22";
 const SCRIPT_SOURCES = [
   "/releases/1.8.12/worksheet-enhancement.js",
   "/releases/1.8.12/save-location.js",
   `/releases/${RELEASE}/consultation.js`,
 ];
+const VERSIONED_WORKER_SCRIPT = `<script src="/releases/${RELEASE}/update-service-worker.js"></script>`;
 const SCRIPT_HTML = SCRIPT_SOURCES
   .map((source) => `<script src="${source}"></script>`)
   .join("");
@@ -25,6 +26,7 @@ export async function onRequest(context) {
     },
   };
   const rewritten = new HTMLRewriter()
+    .on("head", { element(element) { element.append(VERSIONED_WORKER_SCRIPT, { html: true }); } })
     .on('script[src*="worksheet-enhancement.js"]', removeOldEnhancements)
     .on('script[src*="save-location.js"]', removeOldEnhancements)
     .on('script[src*="consultation.js"]', removeOldEnhancements)

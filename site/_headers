@@ -54,3 +54,12 @@
 
 /latest/manifest.webmanifest
   Cache-Control: no-cache, must-revalidate
+
+/releases/1.8.20/*
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/releases/1.8.21/*
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/releases/1.8.22/*
+  Cache-Control: no-cache, no-store, must-revalidate

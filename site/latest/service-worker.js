@@ -1,9 +1,9 @@
-const RELEASE = "1.8.21";
+const RELEASE = "1.8.22";
 const CACHE_NAME = `jiritsu-navi-latest-v${RELEASE}`;
 const APP_ENTRY = new URL("./index.html", self.location.href);
 const APP_PATCH = new URL(`./worksheet-enhancement.js?v=${RELEASE}`, self.location.href);
 const APP_LOCATION = new URL(`./save-location.js?v=${RELEASE}`, self.location.href);
-const APP_CONSULT = new URL(`./consultation.js?v=${RELEASE}`, self.location.href);
+const APP_CONSULT = new URL(`../releases/${RELEASE}/consultation.js?v=${RELEASE}`, self.location.href);
 const APP_SHELL = [APP_ENTRY, new URL(`./manifest.webmanifest?v=${RELEASE}`, self.location.href), new URL(`./icon.svg?v=${RELEASE}`, self.location.href), APP_PATCH, APP_LOCATION, APP_CONSULT];
 
 self.addEventListener("install", (event) => {
@@ -21,7 +21,7 @@ async function worksheetResponse(response) {
   const sources = [
     ["worksheet-enhancement.js", `./worksheet-enhancement.js?v=${RELEASE}`],
     ["save-location.js", `./save-location.js?v=${RELEASE}`],
-    ["consultation.js", `./consultation.js?v=${RELEASE}`],
+    ["consultation.js", `../releases/${RELEASE}/consultation.js`],
   ];
   let updated = html;
   let scripts = "";
