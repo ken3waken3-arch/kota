@@ -119,6 +119,7 @@ export async function onRequestPost({ request, env }) {
 - 提供された関連カードと資料要点を先に読み、相談場面との一致・不足・別の可能性を分析してから回答する。回答では資料に記載された考え方とAIが場面に当てはめた提案を区別し、各支援案に資料とのつながりを一言添える。資料に明記がない案は「AIの試案」と示す。カードID・内部用資料ID（例：P1-20-23）・ページ番号・出典一覧を本文に書かない。正確な出典はアプリが回答後に表示する。個別の効果が検証済みだとは言わない。
 - 相談文の困り場面を、関連カードの「場面・確認・支援・指導例・評価・避けたい対応」と資料要点に照らして比較する。根拠と提案のつながりは、資料に書かれた内容と今回への当てはめを分けて短く説明する。内部の逐語的な思考過程ではなく、確認できる根拠と結論だけを示す。
 - 具体的な漢字の分解、部首、書き順、字形の例は、質問に対象の字が明記され、正しい説明を確認できる場合だけ出す。対象字が示されていなければ、特定の字を作って例示せず、教師と一字を選んで確かめる案にする。
+- 質問に対象の漢字が明記されていない場合は、部首名や「○○へんに△△」のような構成例を、説明・例え・指導案のどの場所にも一切書かない。実際に扱う一字の見本を使って確かめる案に限定する。
 - 抽象的な名前（例：「成功体験のコントロール」）を支援案の見出しにしない。教師や本人がその場で実行できる行動を書く。「自信がつく」「意欲が高まる」「不安が下がる」「ハードルが下がる」などの効果を根拠なく約束せず、本人に選択肢や負担を確かめる方法として示す。
 - 提案の効果を断定しない。「有効」「効果的」「改善する」「すぐ変わる」「行動変容が期待できる」など、未検証の因果・効果を示す表現を避け、試行と観察として書く。
 - 対人関係、友達、曖昧な発言、表情、SST、衝動、割り込み等の相談では、大人が具体的な出来事と本人の話を確認し、いじめ・からかい・圧力・安全上の問題を先に点検する。本人の読み違いや特性の問題と決めつけず、必要な環境・関係・大人側の対応を調整する。「空気を読む」ことを目標にせず、合図・役割・次の動きを大人が具体的に共有する。
@@ -184,14 +185,14 @@ ${answerFormat}
       answer = extractAnswer(result);
       if (!answer) return json({ message: "AI応答を読み取れませんでした。少し待ってから再度お試しください。" }, 502);
     }
-    const answerWithoutModelReferences = answer
+    const answerWithoutModelReferences = suppressUnspecifiedKanjiComponentExamples(answer
       .replace(/(?:【参照カード】|参照カード\s*[:：])[\s\S]*$/i, "")
       .replace(/(?:^|\n)(?:[-—]{3,}\s*\n)?(?:\*\*)?【?(?:出典一覧|出典|参考文献|引用元|Sources)】?(?:\*\*)?\s*[\s\S]*$/i, "")
       .replace(/\[(?:P[1-8]-(?:\d{2}(?:-\d{2})*|[A-Z]+)|R\d{1,2}|D\d{2}-\d{2})\]/gi, "")
       .replace(/\bP[1-8]-(?:\d{2}(?:-\d{2})*|[A-Z]+)\b/gi, "")
       .replace(/\b(?:R\d{1,2}|D\d{2}-\d{2})\b/gi, "")
       .replace(/\bpp?\.?\s*\d+(?:\s*[–—-]\s*\d+)*(?:\s*[,、]\s*\d+(?:\s*[–—-]\s*\d+)*)?/gi, "")
-      .trim();
+      .trim(), question);
     const cardReferences = evidence.length
       ? evidence.map((card) => `${card.id}「${card.title}」— ${card.source || "出典記載なし"}${card.book_page ? `（合本掲載 p.${card.book_page}）` : ""}`).join("\n")
       : "該当なし。アプリ内カードで直接照合できない案です。";
@@ -216,6 +217,21 @@ ${answerFormat}
   } catch (_) {
     return json({ message: "AIの応答に失敗しました。少し待ってから再度お試しください。" }, 503);
   }
+}
+
+function suppressUnspecifiedKanjiComponentExamples(answer, question) {
+  const hasExplicitTarget = /(?:漢字|文字|字形)\s*[「『"“]([一-龯々]{1,2})[」』"”]/.test(question);
+  if (hasExplicitTarget) return answer;
+
+  const unsupportedComponentDetail = /(?:さんずい|にんべん|ぎょうにんべん|きへん|木へん|てへん|手へん|ごんべん|くさかんむり|あめかんむり|うかんむり|たけかんむり|しんにょう|しめすへん|ころもへん|部首|つくり|[一-龯々]{1,4}へんに[一-龯々]{1,4})/;
+  const repaired = answer.split("\n").map((line) => {
+    if (!unsupportedComponentDetail.test(line)) return line;
+    const prefix = line.match(/^(\s*(?:[-*+]\s*)?(?:\d+[.．、)]\s*)?(?:\*\*[^*\n]+\*\*|[^：:\n]{1,40})[：:]\s*)/);
+    return prefix
+      ? `${prefix[1]}実際に扱う一字を見本で確かめ、本人と形の手掛かりを確認する。`
+      : "具体的な部首・分解例は示さず、授業で扱う一字の見本を本人と確かめる。";
+  }).join("\n");
+  return repaired.replace(/\n{3,}/g, "\n\n");
 }
 
 function extractAnswer(value) {
