@@ -185,14 +185,14 @@ ${answerFormat}
       answer = extractAnswer(result);
       if (!answer) return json({ message: "AI応答を読み取れませんでした。少し待ってから再度お試しください。" }, 502);
     }
-    const answerWithoutModelReferences = suppressUnspecifiedKanjiComponentExamples(answer
+    const answerWithoutModelReferences = normalizeMiniLessonDuration(softenUnverifiedOutcomeClaims(suppressUnspecifiedKanjiComponentExamples(answer
       .replace(/(?:【参照カード】|参照カード\s*[:：])[\s\S]*$/i, "")
       .replace(/(?:^|\n)(?:[-—]{3,}\s*\n)?(?:\*\*)?【?(?:出典一覧|出典|参考文献|引用元|Sources)】?(?:\*\*)?\s*[\s\S]*$/i, "")
       .replace(/\[(?:P[1-8]-(?:\d{2}(?:-\d{2})*|[A-Z]+)|R\d{1,2}|D\d{2}-\d{2})\]/gi, "")
       .replace(/\bP[1-8]-(?:\d{2}(?:-\d{2})*|[A-Z]+)\b/gi, "")
       .replace(/\b(?:R\d{1,2}|D\d{2}-\d{2})\b/gi, "")
       .replace(/\bpp?\.?\s*\d+(?:\s*[–—-]\s*\d+)*(?:\s*[,、]\s*\d+(?:\s*[–—-]\s*\d+)*)?/gi, "")
-      .trim(), question);
+      .trim(), question)));
     const cardReferences = evidence.length
       ? evidence.map((card) => `${card.id}「${card.title}」— ${card.source || "出典記載なし"}${card.book_page ? `（合本掲載 p.${card.book_page}）` : ""}`).join("\n")
       : "該当なし。アプリ内カードで直接照合できない案です。";
@@ -223,15 +223,37 @@ function suppressUnspecifiedKanjiComponentExamples(answer, question) {
   const hasExplicitTarget = /(?:漢字|文字|字形)\s*[「『"“]([一-龯々]{1,2})[」』"”]/.test(question);
   if (hasExplicitTarget) return answer;
 
-  const unsupportedComponentDetail = /(?:さんずい|にんべん|ぎょうにんべん|きへん|木へん|てへん|手へん|ごんべん|くさかんむり|あめかんむり|うかんむり|たけかんむり|しんにょう|しめすへん|ころもへん|部首|つくり|[一-龯々]{1,4}へんに[一-龯々]{1,4})/;
+  const unsupportedComponentDetail = /(?:さんずい|さんすい|にんべん|ぎょうにんべん|きへん|木へん|てへん|手へん|ごんべん|くさかんむり|あめかんむり|うかんむり|たけかんむり|しんにょう|しめすへん|ころもへん|部首|つくり|[一-龯々]{1,4}へんに[一-龯々]{1,4})/;
   const repaired = answer.split("\n").map((line) => {
+    if (/具体的な(?:部首|分解)例は示さず/.test(line)) return "";
     if (!unsupportedComponentDetail.test(line)) return line;
-    const prefix = line.match(/^(\s*(?:[-*+]\s*)?(?:\d+[.．、)]\s*)?(?:\*\*[^*\n]+\*\*|[^：:\n]{1,40})[：:]\s*)/);
-    return prefix
-      ? `${prefix[1]}実際に扱う一字を見本で確かめ、本人と形の手掛かりを確認する。`
-      : "具体的な部首・分解例は示さず、授業で扱う一字の見本を本人と確かめる。";
+    const actionPrefix = line.match(/^(\s*(?:[-*+]\s*)?(?:\d+[.．、)]\s*)?(?:\*\*[^*\n]+\*\*|[^：:\n]{1,40})[：:]\s*(?:すること[：:]\s*)?)/);
+    if (actionPrefix) return `${actionPrefix[1]}実際に扱う一字の見本を使い、本人と形の手掛かりを一つ確認する。`;
+    const durationPrefix = line.match(/^(\s*(?:[-*+]\s*)?(?:\*\*\s*)?(?:【)?\d+\s*分(?:】)?(?:\*\*)?\s*)/);
+    if (durationPrefix) return `${durationPrefix[1]}本人と一字を選び、見本を見た読みと書き写しを一度ずつ確かめる。`;
+    return "実際に扱う一字の見本を使って確かめる。";
   }).join("\n");
-  return repaired.replace(/\n{3,}/g, "\n\n");
+  return repaired.replace(/\n{3,}/g, "\n\n").trim();
+}
+
+function softenUnverifiedOutcomeClaims(answer) {
+  return answer.replace(
+    /[^。\n]*(?:可能性があります|可能性がある|期待できます|期待されます|高まります|低下します|改善します|減らせます|増やせます|スムーズになります|すぐ変わります)[^。\n]*。/g,
+    "効果は決めつけず、本人の様子を観察するために小さく試す案です。"
+  );
+}
+
+function normalizeMiniLessonDuration(answer) {
+  return answer.replace(/(【(?:15〜20分|18分)の(?:ミニ指導|指導例)】)([\s\S]*?)(?=\n【|$)/, (section, heading, content) => {
+    const durations = [...content.matchAll(/^\s*(?:[-*+]\s*)?(?:【)?(\d+)\s*分(?:】)?/gm)].map((match) => Number(match[1]));
+    if (!durations.length) return section;
+    const total = durations.reduce((sum, value) => sum + value, 0);
+    if (total >= 15 && total <= 20) return section;
+    const target = 18;
+    if (total >= target) return section;
+    const remaining = target - total;
+    return `${heading}${content.trimEnd()}\n* 【${remaining}分】本人が選んだ手掛かりで一度試し、できたことと負担を一つずつ確かめる。`;
+  });
 }
 
 function extractAnswer(value) {
