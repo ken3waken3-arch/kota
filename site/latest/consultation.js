@@ -114,9 +114,9 @@
 
   const sourceList = document.querySelector(".source-list");
   const topFlag = document.querySelector(".topflag");
-      if (topFlag) topFlag.textContent = "支援カード310件 · 資料照合AI v1.8.17";
+      if (topFlag) topFlag.textContent = "支援カード310件 · 資料照合AI v1.8.18";
   if (sourceList) {
-    sourceList.innerHTML = `<p class="source-update-date">出典・編集方針を2026年12月3日に確認。現行資料と検討中資料を区別しています。</p>${SOURCES.map((s) => `<div class="source-item"><strong>${escapeHtml(s.name)}</strong><p>${escapeHtml(s.note)}${s.url ? ` <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">公式資料を開く</a>` : ""}</p></div>`).join("")}`;
+    sourceList.innerHTML = `<p class="source-update-date">出典・編集方針は2026年12月3日に確認済み。現行資料と検討中資料を区別しています。</p>${SOURCES.map((s) => `<div class="source-item"><strong>${escapeHtml(s.name)}</strong><p>${escapeHtml(s.note)}${s.url ? ` <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">公式資料を開く</a>` : ""}</p></div>`).join("")}`;
     const about = sourceList.closest(".panel");
     if (about) {
       const h = about.querySelector(".section-title");
@@ -132,11 +132,11 @@
     const stages = [...about.querySelectorAll(".detail-stage")];
     const featureStage = stages.find((stage) => stage.querySelector("h4")?.textContent.includes("この増補版でできること"));
     if (featureStage) {
-      featureStage.querySelector("h4").textContent = "この増補版でできること（v1.8.17）";
+      featureStage.querySelector("h4").textContent = "この増補版でできること（v1.8.18）";
       const list = featureStage.querySelector("ul");
       if (list) list.innerHTML = [
         "310件の支援カードを場面・教科から検索し、関連する自立活動の項目を確認する",
-        "AIに相談し、310カードと第1〜8巻の関連箇所を照合。資料で確認できた点とAIの試案を分け、5つの支援案を比較する（オンライン時）",
+        "AIに相談し、310カードの場面・確認・支援と第1〜8巻の関連ページ要点を照合。資料の考え方とAIの試案を分けた5案を表示し、必要なら重複を避けた追加案を作る（オンライン時）",
         "質問に合わせた国語・英語・数学などのワークシート案と、照合したカード・出典ページを確認する",
         "支援プランを作成し、印刷・コピー・テキスト出力する",
         "児童生徒用A4ワークシートを8形式で作成、編集・保存・印刷する",
@@ -172,7 +172,7 @@
       <div class="consult-head"><h2 id="consult-title">支援の相談・ワークシート案</h2><button class="consult-close" type="button" data-consult-close>閉じる</button></div>
       <div class="consult-body">
         <p class="consult-privacy"><strong>送信内容について</strong><br>質問文、310件の支援カードから照合した最大6件、第1〜8巻から質問に合うページの短い要点がCloudflareのAIに送信され、回答作成に使われます。アプリは相談内容を保存せず、元資料PDF全文や外部検索結果は送信しません。児童生徒の氏名、学校名、住所、診断名、個人が推測できる記述は入力しないでください。</p>
-        <p class="consult-distinctive"><strong>このアプリならではの回答</strong><br>310件のカードと教科書第1〜8巻から関連箇所を照合します。資料で確認できる考え方、まだ確認が必要な点、AIが資料を場面に当てはめた試案を分けて示し、方向の異なる5案を比較できます。準備が少ない最初の一案と短い指導例も示します。出典ページは回答の下に表示します。効果を保証するものではありません。</p>
+        <p class="consult-distinctive"><strong>このアプリならではの回答</strong><br>310件のカードと教科書第1〜8巻の関連ページ要点を照合します。資料の考え方、まだ確認が必要な点、AIの試案を分けて、方向の異なる5案を表示します。足りない時は「さらに5案」で別の案を2回まで追加できます。各案に根拠とのつながりを付け、出典は回答の下にまとめます。効果を保証するものではありません。</p>
         <div class="consult-mode" role="group" aria-label="相談内容">
           <button type="button" data-consult-mode="support" aria-pressed="true">支援を相談</button>
           <button type="button" data-consult-mode="worksheet" aria-pressed="false">ワークシート案</button>
@@ -184,7 +184,7 @@
         <button type="button" id="consult-send" class="consult-submit" disabled>相談する</button>
         <p id="consult-status" class="consult-status" role="status" aria-live="polite">AI相談にはインターネット接続が必要です。オフラインではカード検索・ワークシート作成を利用してください。</p>
         <div id="consult-answer" class="consult-answer" hidden></div>
-        <div id="consult-actions" class="consult-actions" hidden><button type="button" id="consult-print" class="consult-action">児童用を印刷</button><button type="button" id="consult-copy" class="consult-action">回答をコピー</button></div>
+        <div id="consult-actions" class="consult-actions" hidden><button type="button" id="consult-more" class="consult-action" hidden>さらに5案を出す</button><button type="button" id="consult-print" class="consult-action">児童用を印刷</button><button type="button" id="consult-copy" class="consult-action">回答をコピー</button></div>
         <div id="consult-citations" class="consult-citations" hidden></div>
       </div>
     </dialog>
@@ -200,10 +200,16 @@
   const actions = document.getElementById("consult-actions");
   const printButton = document.getElementById("consult-print");
   const copyButton = document.getElementById("consult-copy");
+  const moreButton = document.getElementById("consult-more");
   const printView = document.querySelector("#consult-print-view pre");
   const citations = document.getElementById("consult-citations");
   let mode = "support";
   let apiReady = null;
+  let lastQuestion = "";
+  let lastEvidence = [];
+  let answerBody = "";
+  let additionalIdeaBatches = 0;
+  const MAX_ADDITIONAL_IDEA_BATCHES = 2;
 
   document.querySelector("[data-consult-close]").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
@@ -222,9 +228,13 @@
       actions.hidden = true;
       answer.hidden = true;
       citations.hidden = true;
+      moreButton.hidden = true;
+      answerBody = "";
+      additionalIdeaBatches = 0;
     });
   });
   send.addEventListener("click", submitQuestion);
+  moreButton.addEventListener("click", requestMoreIdeas);
   printButton.addEventListener("click", printStudentWorksheet);
   copyButton.addEventListener("click", copyAnswer);
 
@@ -262,6 +272,11 @@
     citations.hidden = true;
     status.textContent = "310カードと第1〜8巻を照合し、資料の考え方とAIの試案を分けて整理しています…";
     const evidence = findRelevantCards(text, mode);
+    lastQuestion = text;
+    lastEvidence = evidence;
+    answerBody = "";
+    additionalIdeaBatches = 0;
+    moreButton.hidden = true;
     try {
       const response = await fetch("./api/consult", {
         method: "POST",
@@ -272,12 +287,14 @@
       if (!response.ok) {
         throw new Error(data.message || (response.status === 429 ? "相談が集中しています。1分ほど待ってからお試しください。" : "AIの応答を受け取れませんでした。"));
       }
-      answer.textContent = data.answer || "回答を作成できませんでした。質問を短くして再度お試しください。";
+      answerBody = stripAnswerReferences(data.answer || "回答を作成できませんでした。質問を短くして再度お試しください。");
+      answer.textContent = answerBody;
       answer.hidden = false;
       actions.hidden = false;
       printButton.hidden = mode !== "worksheet" || !extractStudentWorksheet(answer.textContent);
       citations.innerHTML = citationHtml(data.evidenceCards || evidence, data.projectSources || []);
       citations.hidden = false;
+      moreButton.hidden = mode !== "support";
       status.textContent = "回答案です。本人の様子・学校の計画・安全面に照らして調整してください。";
     } catch (error) {
       status.textContent = error.message || "通信に失敗しました。接続を確認してください。";
@@ -285,6 +302,47 @@
       send.disabled = false;
       updateSend();
     }
+  }
+
+  async function requestMoreIdeas() {
+    if (!lastQuestion || !answerBody || moreButton.disabled || additionalIdeaBatches >= MAX_ADDITIONAL_IDEA_BATCHES) return;
+    moreButton.disabled = true;
+    status.textContent = "これまでの案と資料を照合し、重ならない支援案を探しています…";
+    try {
+      const response = await fetch("./api/consult", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question: lastQuestion,
+          mode: "support",
+          expandIdeas: true,
+          previousIdeas: answerBody.slice(0, 9000),
+          evidence: lastEvidence
+        })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || "追加案を受け取れませんでした。");
+      const additional = stripAnswerReferences(data.answer || "");
+      if (!additional) throw new Error("追加案を受け取れませんでした。");
+      answerBody = `${answerBody}\n\n${additional}`;
+      answer.textContent = answerBody;
+      citations.innerHTML = citationHtml(data.evidenceCards || lastEvidence, data.projectSources || []);
+      citations.hidden = false;
+      additionalIdeaBatches += 1;
+      moreButton.hidden = additionalIdeaBatches >= MAX_ADDITIONAL_IDEA_BATCHES;
+      status.textContent = "別の支援案を追加しました。全部を同時に行わず、本人と一つ選んで試してください。";
+    } catch (error) {
+      status.textContent = error.message || "通信に失敗しました。接続を確認してください。";
+    } finally {
+      moreButton.disabled = false;
+    }
+  }
+
+  function stripAnswerReferences(value) {
+    const text = String(value || "");
+    const marker = "\n\n【照合したアプリ内カード】";
+    const index = text.lastIndexOf(marker);
+    return (index >= 0 ? text.slice(0, index) : text).trim();
   }
 
   function extractStudentWorksheet(value) {
@@ -317,7 +375,8 @@
 
   async function copyAnswer() {
     try {
-      await navigator.clipboard.writeText(answer.textContent || "");
+      const referenceText = citations.hidden ? "" : citations.innerText.replace(/出典・参考資料を見る/g, "").trim();
+      await navigator.clipboard.writeText([answer.textContent || "", referenceText].filter(Boolean).join("\n\n"));
       status.textContent = "回答をコピーしました。";
     } catch (_) {
       status.textContent = "この端末ではコピーできませんでした。回答を長押しして選択してください。";
@@ -329,9 +388,20 @@
     if (!data.length) return [];
     const cleanedQuery = cleanSearchQuery(query);
     const interpersonalQuery = /SST|空気|友達|友人|相手|会話|話し合い|発言|順番|待たず|待つ|割り込|衝動|冗談|からかい|人間関係/.test(cleanedQuery);
+    const arithmeticMatch = cleanedQuery.match(/[0-9０-９]+\s*([+＋−\-ー×÷])\s*[0-9０-９]+/);
+    const arithmeticQuery = Boolean(arithmeticMatch);
+    const arithmeticHints = !arithmeticMatch ? "" : /[+＋]/.test(arithmeticMatch[1])
+      ? "足し算 たし算 加法"
+      : /[−\-ー]/.test(arithmeticMatch[1])
+        ? "引き算 ひき算 減法"
+        : /×/.test(arithmeticMatch[1])
+          ? "掛け算 かけ算 乗法"
+          : "割り算 わり算 除法";
     const searchQuery = interpersonalQuery
       ? `${cleanedQuery} SST 集団行動 話し合い 発言順 順番を待つ 割り込み`
-      : cleanedQuery;
+      : arithmeticQuery
+        ? `${cleanedQuery} 算数 数学 計算 ${arithmeticHints}`
+        : cleanedQuery;
     const q = normalize(searchQuery);
     if (!q) return [];
     const subjects = subjectHints(searchQuery);
@@ -358,14 +428,26 @@
 
     // Use indexed titles/keywords, not long instructional prose. Exact keyword
     // hits take priority so a topic like 漢字 does not pull in generic reading cards.
-    const lexical = candidates.map((card) => ({
-      card,
-      terms: new Set(tokenize([card.title, ...(card.keywords || [])].filter(Boolean).join(" "))),
-      phrases: (card.keywords || []).map(normalize).filter((term) => term.length >= 2)
-    }));
+    const lexical = candidates.map((card) => {
+      const titleTerms = new Set(tokenize(card.title || ""));
+      const keywordTerms = new Set(tokenize((card.keywords || []).join(" ")));
+      const contextTerms = new Set(tokenize([
+        card.scene || "", ...(card.checks || []), ...(card.helps || []), card.goal || "",
+        ...(card.lesson || []), ...(card.measure || [])
+      ].join(" ")));
+      return {
+        card,
+        terms: new Set([...titleTerms, ...keywordTerms, ...contextTerms]),
+        titleTerms,
+        keywordTerms,
+        phrases: (card.keywords || []).map(normalize).filter((term) => term.length >= 2)
+      };
+    });
     const exactScores = lexical.map((entry) => {
       const subject = cardSubject(entry.card);
       let score = 0;
+      const titlePhrase = normalize(entry.card.title || "");
+      if (titlePhrase.length >= 3 && q.includes(titlePhrase)) score += 14;
       for (const phrase of entry.phrases) {
         if (!stopWords.has(phrase) && q.includes(phrase)) score += 10 + Math.min(phrase.length, 20) * 0.5;
       }
@@ -381,7 +463,8 @@
       let score = 0;
       for (const term of fallbackTerms) {
         if (!entry.terms.has(term)) continue;
-        score += 1 + Math.log((candidates.length + 1) / ((frequency.get(term) || 1) + 1));
+        const weight = entry.titleTerms.has(term) ? 3.5 : entry.keywordTerms.has(term) ? 2.5 : 1;
+        score += weight * (1 + Math.log((candidates.length + 1) / ((frequency.get(term) || 1) + 1)));
       }
       if (subjects.includes(subject) && score > 0) score += 2;
       return { card: entry.card, score };
@@ -454,7 +537,7 @@
     if (/英作文|英語|英単語|英文|リスニング|スペル|文法/.test(q)) found.add("英語");
     const japaneseQuery = q.replace(/英作文/g, "");
     if (/国語|漢字|かんじ|作文|音読|読解|語彙|語句|段落|文脈/.test(japaneseQuery)) found.add("国語");
-    if (/算数|数学|たし算|足し算|加法|ひき算|引き算|減法|分数|小数|計算|文章題|繰り上がり|繰り下がり/.test(q)) found.add("数学");
+    if (/[0-9０-９]+\s*[+＋−\-ー×÷]\s*[0-9０-９]+|算数|数学|たし算|足し算|加法|ひき算|引き算|減法|分数|小数|計算|文章題|繰り上がり|繰り下がり/.test(q)) found.add("数学");
     if (/理科|実験|観察|変数|考察|器具|目盛り/.test(q)) found.add("理科");
     if (/社会|地図|歴史|地理|公民|年号|統計/.test(q)) found.add("社会");
     if (/保健体育|体育|運動|ボール|マット/.test(q)) found.add("保健体育");

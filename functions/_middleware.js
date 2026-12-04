@@ -1,4 +1,4 @@
-const RELEASE = "1.8.17";
+const RELEASE = "1.8.18";
 const SCRIPT_SOURCES = [
   "/releases/1.8.12/worksheet-enhancement.js",
   "/releases/1.8.12/save-location.js",
@@ -10,7 +10,7 @@ const SCRIPT_HTML = SCRIPT_SOURCES
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
-  if (context.request.method !== "GET" || !["/", "/index.html"].includes(url.pathname)) {
+  if (context.request.method !== "GET" || !["/", "/index.html", "/latest/", "/latest/index.html"].includes(url.pathname)) {
     return context.next();
   }
 

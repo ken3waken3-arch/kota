@@ -1,5 +1,5 @@
-const RELEASE = "1.8.17";
-const CACHE_NAME = "jiritsu-navi-github-v34";
+const RELEASE = "1.8.18";
+const CACHE_NAME = "jiritsu-navi-github-v35";
 const APP_ENTRY = new URL("./index.html", self.location.href);
 const PATCH_RELEASE_DIR = "./releases/1.8.12/";
 const RELEASE_DIR = `./releases/${RELEASE}/`;
