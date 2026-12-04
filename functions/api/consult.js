@@ -194,7 +194,7 @@ ${answerFormat}
       .replace(/\bpp?\.?\s*\d+(?:\s*[–—-]\s*\d+)*(?:\s*[,、]\s*\d+(?:\s*[–—-]\s*\d+)*)?/gi, "")
       .trim();
     cleanedAnswer = suppressUnspecifiedKanjiComponentExamples(cleanedAnswer, question);
-    if (expandIdeas) cleanedAnswer = filterRepeatedAdditionalIdeas(cleanedAnswer, previousIdeas);
+    if (mode === "support") cleanedAnswer = filterRepeatedAdditionalIdeas(cleanedAnswer, expandIdeas ? previousIdeas : "");
     const answerWithoutModelReferences = normalizeMiniLessonDuration(softenUnverifiedOutcomeClaims(cleanedAnswer, question));
     const cardReferences = evidence.length
       ? evidence.map((card) => `${card.id}「${card.title}」— ${card.source || "出典記載なし"}${card.book_page ? `（合本掲載 p.${card.book_page}）` : ""}`).join("\n")
@@ -226,7 +226,7 @@ function suppressUnspecifiedKanjiComponentExamples(answer, question) {
   const hasExplicitTarget = /(?:漢字|文字|字形)\s*[「『"“]([一-龯々]{1,2})[」』"”]/.test(question);
   if (hasExplicitTarget) return answer;
 
-  const unsupportedComponentDetail = /(?:さんずい|さんすい|にんべん|ぎょうにんべん|きへん|木へん|てへん|手へん|ごんべん|くさかんむり|あめかんむり|うかんむり|たけかんむり|しんにょう|しめすへん|ころもへん|部首|つくり|[一-龯々]{1,4}へんに[一-龯々]{1,4})/;
+  const unsupportedComponentDetail = /(?:さんずい|さんすい|にんべん|ぎょうにんべん|きへん|木へん|てへん|手へん|ごんべん|くさかんむり|あめかんむり|うかんむり|たけかんむり|しんにょう|しめすへん|ころもへん|部首|つくり|へんに|[一-龯々]{1,4}へんに[一-龯々]{1,4})/;
   const repaired = answer.split("\n").map((line) => {
     if (/具体的な(?:部首|分解)例は示さず/.test(line)) return "";
     if (!unsupportedComponentDetail.test(line)) return line;
@@ -241,7 +241,7 @@ function suppressUnspecifiedKanjiComponentExamples(answer, question) {
 
 function softenUnverifiedOutcomeClaims(answer) {
   return answer.replace(
-    /[^。\n]*(?:可能性があります|可能性がある|期待できます|期待されます|高まります|低下します|改善します|減らせます|増やせます|スムーズになります|すぐ変わります|安心感を与え|安心感が得られ|不安を和らげ|心理的な?負担を(?:抑え|減らし|軽減)|負担(?:を|が)(?:減|軽|抑)|負担軽減|自信(?:が|を)(?:つ|高)|意欲(?:が|を)(?:高|向上)|集中しやすく|取り組みやすく|思い出しやすく)[^。\n]*。/g,
+    /[^。\n]*(?:可能性があります|可能性がある|期待できます|期待されます|高まります|低下します|改善します|減らせます|増やせます|スムーズになります|すぐ変わります|安心感(?:を与え|が得られ|を持て|を感じ|につなが)|不安を和らげ|心理的な?負担を(?:抑え|減らし|軽減)|負担(?:を|が)(?:減|軽|抑)|負担軽減|自信(?:が|を)(?:つ|高)|意欲(?:が|を)(?:高|向上)|集中しやすく|取り組みやすく|思い出しやすく)[^。\n]*。/g,
     "効果は決めつけず、本人が使いやすいかと負担を確かめながら小さく試す案です。"
   );
 }
@@ -255,7 +255,10 @@ function filterRepeatedAdditionalIdeas(answer, previousIdeas) {
   let removed = 0;
   for (const item of current.items) {
     const action = ideaAction(item.lines);
-    const duplicate = action && knownActions.some((known) => ideaSimilarity(action, known) >= 0.78);
+    const duplicate = action && knownActions.some((known) => {
+      const family = ideaFamily(action);
+      return (family && family === ideaFamily(known)) || ideaSimilarity(action, known) >= 0.78;
+    });
     if (duplicate) {
       removed++;
       continue;
@@ -281,15 +284,22 @@ function filterRepeatedAdditionalIdeas(answer, previousIdeas) {
   }
 
   const rebuilt = [...prefix, ...ideaLines, ...suffix];
-  if (kept.length) {
-    const nextChoice = rebuilt.findIndex((line) => /^\s*【次に選ぶ】/.test(line));
-    if (nextChoice >= 0) {
-      let end = nextChoice + 1;
-      while (end < rebuilt.length && !/^\s*【/.test(rebuilt[end])) end++;
-      rebuilt.splice(nextChoice, end - nextChoice, "【次に選ぶ】残った案から、準備が少なく本人が選びやすいものを一つ選び、負担と反応を確かめてください。");
+  const choice = rebuilt.findIndex((line) => /^\s*【(?:次に選ぶ|まず試す一案)】/.test(line));
+  if (choice >= 0) {
+    let end = choice + 1;
+    while (end < rebuilt.length && !/^\s*【/.test(rebuilt[end])) end++;
+    if (kept.length) {
+      const heading = rebuilt[choice].includes("まず試す一案") ? "【まず試す一案】" : "【次に選ぶ】";
+      const guidance = "残った案から、準備が少なく本人が選びやすいものを一つ選び、負担と反応を確かめてください。";
+      rebuilt.splice(choice, end - choice, `${heading}${guidance}`);
+    } else {
+      rebuilt.splice(choice, end - choice);
     }
   }
-  rebuilt.push("", `前回と同じ実行内容を${removed}件除き、重ならない案を${kept.length}件示します。`);
+  const note = previousIdeas.trim()
+    ? `前回と同じ実行内容を${removed}件除き、重ならない案を${kept.length}件示します。`
+    : `重なる案を${removed}件除き、異なる支援案を${kept.length}件示します。`;
+  rebuilt.push("", note);
   return rebuilt.join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
@@ -343,6 +353,20 @@ function ideaAction(lines) {
     ? actionLine.replace(/^.*?(?:すること|実際にすること)[*]*[：:]/, "")
     : text.split(/\r?\n/)[0].replace(/^\s*(?:#{1,6}\s*)?\d+[.．、)]\s*/, "");
   return source.replace(/\*{1,2}/g, "").replace(/[\s　、。，．・「」『』（）()［］【】!?！？:：;；/／\\・]/g, "").trim();
+}
+
+function ideaFamily(action) {
+  const text = String(action || "");
+  if (/(書く以外|文字カードを選ぶ|タブレット|キーボード|指さす|回答方法|答え方を選|書く方法を選|方法を選んでもら)/.test(text)) return "response-mode";
+  if (/(へんに|部首|形の手掛かり|形のまとまり|一画目|書き出し.*(?:手掛かり|手順)|形.*言葉で確認)/.test(text)) return "shape-cue";
+  if (/(見本.*(?:見|隠|出|置|提示|離)|(?:見|隠)せた見本|再提示)/.test(text)) return "model-access";
+  if (/(漢字.*(?:熟語|言葉|短い文)|(?:熟語|言葉|短い文).*漢字|意味と形を同時)/.test(text)) return "language-context";
+  if (/(一字だけ|一字を選び|一字に絞|一問だけ|量を減|範囲を絞)/.test(text)) return "task-scope";
+  if (/(空書き|指でなぞ|指先で|運筆)/.test(text)) return "motor-practice";
+  if (/(できたリスト|記録し|振り返り|進み方を記録)/.test(text)) return "progress-monitoring";
+  if (/(マス目|書く位置|開始位置|位置に印|点を付け)/.test(text)) return "spatial-guide";
+  if (/(選択肢の中から|正しい漢字を.*選|見て選ぶ|丸で囲)/.test(text)) return "recognition-check";
+  return "";
 }
 
 function ideaSimilarity(a, b) {
