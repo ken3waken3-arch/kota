@@ -98,7 +98,7 @@ export async function onRequestPost({ request, env }) {
 漢字なら目標字と読み、英語なら実際の単語と意味、算数なら具体的な計算式を問題に入れる。選択肢は重複させず、答えは一つに決める。`
     : expandIdeas
       ? `今回は追加案の依頼です。前回までの回答を繰り返さず、異なる目的・手立て・場面の案を最大5つ出す。
-【前回とは別の支援案】各案を「すること」「合いそうな場面」「準備の手間（ほぼなし／少し）」「根拠とのつながり」の順に短く書く。前回案と道具・行動・ねらいが実質同じなら出さない。同じ媒体の小変更（例：見本の位置や大きさを変える、見本カードをガイドカードにする）は重複とする。前回案との違いを確認してから出す。案の数を満たすために薄い言い換えを足さず、独立した案が5つ未満なら、ある案だけを示して不足数を明記する。
+【前回とは別の支援案】最初に前回の各案の「実際にする行動」と「主なねらい」を読み取り、使われた方法を整理する。候補が同じ行動・同じ仕組みなら、見出しや道具の名前を変えても重複として除く。たとえば同じ見本を再提示する、同じ字形に言葉や指さしで手掛かりを足す、同じ見本に印を付ける案は、形の手掛かりを増やす同一方向なので重複とする。まだ使っていない支援の仕組み・本人の行動・教師の行動から別案を探す。各案を「すること」「合いそうな場面」「準備の手間（ほぼなし／少し）」「根拠とのつながり」の順に短く書く。前回案と道具・行動・ねらいが実質同じなら出さない。案の数を満たすために薄い言い換えを足さず、独立した案が5つ未満なら、残る案だけを示して不足数を明記する。
 根拠とのつながりは「資料の考え方をこの場面に当てはめた案」「カード・資料を組み合わせたAIの試案」「資料で直接確認できる内容」のいずれかを示し、どの考え方をどう使ったか一言添える。資料に明記がない点はAIの試案とする。出典ページやカードIDは本文に書かない。
 最後に【次に選ぶ】追加した案の中で、準備が少なく本人の負担も小さいものを一つだけ示す。`
     : `回答の形（支援相談）：一般論だけで終わらず、照合カードと関連ページの要点を組み合わせる。
@@ -185,14 +185,17 @@ ${answerFormat}
       answer = extractAnswer(result);
       if (!answer) return json({ message: "AI応答を読み取れませんでした。少し待ってから再度お試しください。" }, 502);
     }
-    const answerWithoutModelReferences = normalizeMiniLessonDuration(softenUnverifiedOutcomeClaims(suppressUnspecifiedKanjiComponentExamples(answer
+    let cleanedAnswer = answer
       .replace(/(?:【参照カード】|参照カード\s*[:：])[\s\S]*$/i, "")
       .replace(/(?:^|\n)(?:[-—]{3,}\s*\n)?(?:\*\*)?【?(?:出典一覧|出典|参考文献|引用元|Sources)】?(?:\*\*)?\s*[\s\S]*$/i, "")
       .replace(/\[(?:P[1-8]-(?:\d{2}(?:-\d{2})*|[A-Z]+)|R\d{1,2}|D\d{2}-\d{2})\]/gi, "")
       .replace(/\bP[1-8]-(?:\d{2}(?:-\d{2})*|[A-Z]+)\b/gi, "")
       .replace(/\b(?:R\d{1,2}|D\d{2}-\d{2})\b/gi, "")
       .replace(/\bpp?\.?\s*\d+(?:\s*[–—-]\s*\d+)*(?:\s*[,、]\s*\d+(?:\s*[–—-]\s*\d+)*)?/gi, "")
-      .trim(), question)));
+      .trim();
+    cleanedAnswer = suppressUnspecifiedKanjiComponentExamples(cleanedAnswer, question);
+    if (expandIdeas) cleanedAnswer = filterRepeatedAdditionalIdeas(cleanedAnswer, previousIdeas);
+    const answerWithoutModelReferences = normalizeMiniLessonDuration(softenUnverifiedOutcomeClaims(cleanedAnswer, question));
     const cardReferences = evidence.length
       ? evidence.map((card) => `${card.id}「${card.title}」— ${card.source || "出典記載なし"}${card.book_page ? `（合本掲載 p.${card.book_page}）` : ""}`).join("\n")
       : "該当なし。アプリ内カードで直接照合できない案です。";
@@ -238,9 +241,123 @@ function suppressUnspecifiedKanjiComponentExamples(answer, question) {
 
 function softenUnverifiedOutcomeClaims(answer) {
   return answer.replace(
-    /[^。\n]*(?:可能性があります|可能性がある|期待できます|期待されます|高まります|低下します|改善します|減らせます|増やせます|スムーズになります|すぐ変わります)[^。\n]*。/g,
-    "効果は決めつけず、本人の様子を観察するために小さく試す案です。"
+    /[^。\n]*(?:可能性があります|可能性がある|期待できます|期待されます|高まります|低下します|改善します|減らせます|増やせます|スムーズになります|すぐ変わります|安心感を与え|安心感が得られ|不安を和らげ|心理的な?負担を(?:抑え|減らし|軽減)|負担(?:を|が)(?:減|軽|抑)|負担軽減|自信(?:が|を)(?:つ|高)|意欲(?:が|を)(?:高|向上)|集中しやすく|取り組みやすく|思い出しやすく)[^。\n]*。/g,
+    "効果は決めつけず、本人が使いやすいかと負担を確かめながら小さく試す案です。"
   );
+}
+
+function filterRepeatedAdditionalIdeas(answer, previousIdeas) {
+  const current = findIdeaSection(answer);
+  if (!current || !current.items.length) return answer;
+
+  const knownActions = extractIdeaActions(previousIdeas);
+  const kept = [];
+  let removed = 0;
+  for (const item of current.items) {
+    const action = ideaAction(item.lines);
+    const duplicate = action && knownActions.some((known) => ideaSimilarity(action, known) >= 0.78);
+    if (duplicate) {
+      removed++;
+      continue;
+    }
+    kept.push(item);
+    if (action) knownActions.push(action);
+  }
+  if (!removed) return answer;
+
+  const lines = answer.split(/\r?\n/);
+  const header = lines[current.start];
+  const prefix = lines.slice(0, current.start);
+  const suffix = lines.slice(current.end);
+  const ideaLines = [header];
+  if (!kept.length) {
+    ideaLines.push("前回案と同じ実行方法が含まれていたため、重ならない追加案を十分に残せませんでした。前回の案から一つ選んで試すか、別の教科・場面を指定して相談してください。");
+  } else {
+    kept.forEach((item, index) => {
+      const renumbered = item.lines[0].replace(/^(\s*)(?:#{1,6}\s*)?\d+[.．、)]\s*/, `$1${index + 1}. `);
+      ideaLines.push(renumbered, ...item.lines.slice(1));
+      if (index < kept.length - 1) ideaLines.push("");
+    });
+  }
+
+  const rebuilt = [...prefix, ...ideaLines, ...suffix];
+  if (kept.length) {
+    const nextChoice = rebuilt.findIndex((line) => /^\s*【次に選ぶ】/.test(line));
+    if (nextChoice >= 0) {
+      let end = nextChoice + 1;
+      while (end < rebuilt.length && !/^\s*【/.test(rebuilt[end])) end++;
+      rebuilt.splice(nextChoice, end - nextChoice, "【次に選ぶ】残った案から、準備が少なく本人が選びやすいものを一つ選び、負担と反応を確かめてください。");
+    }
+  }
+  rebuilt.push("", `前回と同じ実行内容を${removed}件除き、重ならない案を${kept.length}件示します。`);
+  return rebuilt.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+function findIdeaSection(answer) {
+  const lines = String(answer || "").split(/\r?\n/);
+  const start = lines.findIndex((line) => /【(?:選べる支援案|前回とは別の支援案|追加の支援案|追加案)】/.test(line));
+  if (start < 0) return null;
+  let end = lines.length;
+  for (let i = start + 1; i < lines.length; i++) {
+    if (/^\s*【/.test(lines[i]) || /^\s*#{1,6}\s*【/.test(lines[i])) { end = i; break; }
+  }
+  const starts = [];
+  for (let i = start + 1; i < end; i++) {
+    if (/^\s*(?:#{1,6}\s*)?\d+[.．、)]\s+/.test(lines[i])) starts.push(i);
+  }
+  const items = starts.map((itemStart, index) => ({
+    lines: lines.slice(itemStart, starts[index + 1] ?? end),
+    start: itemStart,
+    end: starts[index + 1] ?? end
+  }));
+  return { start, end, items };
+}
+
+function extractIdeaActions(answer) {
+  const lines = String(answer || "").split(/\r?\n/);
+  const actions = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (!/【(?:選べる支援案|前回とは別の支援案|追加の支援案|追加案)】/.test(lines[i])) continue;
+    let end = lines.length;
+    for (let j = i + 1; j < lines.length; j++) {
+      if (/^\s*【/.test(lines[j]) || /^\s*#{1,6}\s*【/.test(lines[j])) { end = j; break; }
+    }
+    const starts = [];
+    for (let j = i + 1; j < end; j++) {
+      if (/^\s*(?:#{1,6}\s*)?\d+[.．、)]\s+/.test(lines[j])) starts.push(j);
+    }
+    for (let k = 0; k < starts.length; k++) {
+      const itemLines = lines.slice(starts[k], starts[k + 1] ?? end);
+      const action = ideaAction(itemLines);
+      if (action) actions.push(action);
+    }
+    i = end - 1;
+  }
+  return actions;
+}
+
+function ideaAction(lines) {
+  const text = Array.isArray(lines) ? lines.join("\n") : String(lines || "");
+  const actionLine = text.split(/\r?\n/).find((line) => /(?:すること|実際にすること)[*]*[：:]/.test(line));
+  const source = actionLine
+    ? actionLine.replace(/^.*?(?:すること|実際にすること)[*]*[：:]/, "")
+    : text.split(/\r?\n/)[0].replace(/^\s*(?:#{1,6}\s*)?\d+[.．、)]\s*/, "");
+  return source.replace(/\*{1,2}/g, "").replace(/[\s　、。，．・「」『』（）()［］【】!?！？:：;；/／\\・]/g, "").trim();
+}
+
+function ideaSimilarity(a, b) {
+  const chars = (value) => {
+    const out = new Set();
+    const points = [...value];
+    if (points.length < 2) return new Set(points);
+    for (let i = 0; i < points.length - 1; i++) out.add(points.slice(i, i + 2).join(""));
+    return out;
+  };
+  const left = chars(a), right = chars(b);
+  if (!left.size || !right.size) return 0;
+  let common = 0;
+  for (const token of left) if (right.has(token)) common++;
+  return (2 * common) / (left.size + right.size);
 }
 
 function normalizeMiniLessonDuration(answer) {
