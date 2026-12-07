@@ -1,6 +1,6 @@
-const RELEASE = "1.8.27";
+const RELEASE = "1.8.28";
 const SCRIPT_SOURCES = [
-  "/releases/1.8.12/worksheet-enhancement.js",
+  `/releases/${RELEASE}/worksheet-enhancement.js`,
   "/releases/1.8.12/save-location.js",
   `/releases/${RELEASE}/consultation.js`,
 ];

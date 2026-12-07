@@ -1,7 +1,7 @@
-const RELEASE = "1.8.27";
+const RELEASE = "1.8.28";
 const CACHE_NAME = `jiritsu-navi-latest-v${RELEASE}`;
 const APP_ENTRY = new URL("./index.html", self.location.href);
-const APP_PATCH = new URL(`./worksheet-enhancement.js?v=${RELEASE}`, self.location.href);
+const APP_PATCH = new URL(`../releases/${RELEASE}/worksheet-enhancement.js?v=${RELEASE}`, self.location.href);
 const APP_LOCATION = new URL(`./save-location.js?v=${RELEASE}`, self.location.href);
 const APP_CONSULT = new URL(`../releases/${RELEASE}/consultation.js?v=${RELEASE}`, self.location.href);
 const APP_SHELL = [APP_ENTRY, new URL(`./manifest.webmanifest?v=${RELEASE}`, self.location.href), new URL(`./icon.svg?v=${RELEASE}`, self.location.href), APP_PATCH, APP_LOCATION, APP_CONSULT];
@@ -19,7 +19,7 @@ async function worksheetResponse(response) {
   if (!response) return new Response("一度オンラインで開くと、オフラインでも使えます。", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   const html = await response.text();
   const sources = [
-    ["worksheet-enhancement.js", `./worksheet-enhancement.js?v=${RELEASE}`],
+    ["worksheet-enhancement.js", `../releases/${RELEASE}/worksheet-enhancement.js?v=${RELEASE}`],
     ["save-location.js", `./save-location.js?v=${RELEASE}`],
     ["consultation.js", `../releases/${RELEASE}/consultation.js`],
   ];

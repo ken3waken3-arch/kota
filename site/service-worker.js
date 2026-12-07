@@ -1,10 +1,11 @@
-const RELEASE = "1.8.27";
-const CACHE_NAME = "jiritsu-navi-github-v44";
+const RELEASE = "1.8.28";
+const CACHE_NAME = "jiritsu-navi-github-v45";
 const APP_ENTRY = new URL("./index.html", self.location.href);
-const PATCH_RELEASE_DIR = "./releases/1.8.12/";
+const PATCH_RELEASE_DIR = `./releases/${RELEASE}/`;
+const SAVE_RELEASE_DIR = "./releases/1.8.12/";
 const RELEASE_DIR = `./releases/${RELEASE}/`;
 const APP_PATCH = new URL(`${PATCH_RELEASE_DIR}worksheet-enhancement.js`, self.location.href);
-const APP_LOCATION = new URL(`${PATCH_RELEASE_DIR}save-location.js`, self.location.href);
+const APP_LOCATION = new URL(`${SAVE_RELEASE_DIR}save-location.js`, self.location.href);
 const APP_CONSULT = new URL(`${RELEASE_DIR}consultation.js`, self.location.href);
 const APP_SHELL = [APP_ENTRY, new URL(`./manifest.webmanifest?v=${RELEASE}`, self.location.href), new URL(`./icon.svg?v=${RELEASE}`, self.location.href), APP_PATCH, APP_LOCATION, APP_CONSULT];
 
@@ -22,7 +23,7 @@ async function worksheetResponse(response) {
   const html = await response.text();
   const scriptSources = [
     ["worksheet-enhancement.js", `${PATCH_RELEASE_DIR}worksheet-enhancement.js`],
-    ["save-location.js", `${PATCH_RELEASE_DIR}save-location.js`],
+    ["save-location.js", `${SAVE_RELEASE_DIR}save-location.js`],
     ["consultation.js", `${RELEASE_DIR}consultation.js`],
   ];
   let updated = html;
