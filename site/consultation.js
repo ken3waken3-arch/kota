@@ -156,9 +156,40 @@
     }
   }
 
+  // Replace visible v0.9 count labels after the runtime card expansion is loaded.
+  const currentCopy = [
+    ["240件の初期カードを収録。さらに自分の支援カードを追加できます。", "315件の支援カードを収録。さらに自分の支援カードを追加できます。"],
+    ["240件の登録カードの記載をもとに組み立てます。", "選択した支援カードの記載をもとに組み立てます。"],
+    ["自由文を240件（初期登録）の支援カードからキーワード検索する", "自由文を315件の支援カードからキーワード検索する"],
+    ["この増補版でできること（v0.9）", "この増補版でできること（v1.8.31）"]
+  ];
+  const fixCurrentCopy = (value) => currentCopy.reduce((text, pair) => text.split(pair[0]).join(pair[1]), value);
+  if (typeof DATA !== "undefined" && Array.isArray(DATA)) {
+    let changed = false;
+    for (const card of DATA) {
+      for (const key of Object.keys(card)) {
+        if (typeof card[key] === "string") {
+          const fixed = fixCurrentCopy(card[key]);
+          if (fixed !== card[key]) { card[key] = fixed; changed = true; }
+        } else if (Array.isArray(card[key])) {
+          const fixed = card[key].map((value) => typeof value === "string" ? fixCurrentCopy(value) : value);
+          if (fixed.some((value, index) => value !== card[key][index])) { card[key] = fixed; changed = true; }
+        }
+      }
+    }
+    if (changed && typeof initCardViews === "function") initCardViews();
+  }
+  const copyWalker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let copyNode;
+  while ((copyNode = copyWalker.nextNode())) {
+    if (copyNode.parentElement?.closest("script,style")) continue;
+    const fixed = fixCurrentCopy(copyNode.nodeValue);
+    if (fixed !== copyNode.nodeValue) copyNode.nodeValue = fixed;
+  }
+
   const sourceList = document.querySelector(".source-list");
   const topFlag = document.querySelector(".topflag");
-      if (topFlag) topFlag.textContent = `支援カード${CARD_COUNT}件 · 資料照合AI v1.8.30`;
+      if (topFlag) topFlag.textContent = `支援カード${CARD_COUNT}件 · 資料照合AI v1.8.31`;
   if (sourceList) {
     sourceList.innerHTML = `<p class="source-update-date">出典・編集方針は2026年12月8日に確認済み。現行資料と検討中資料を区別しています。</p>${SOURCES.map((s) => `<div class="source-item"><strong>${escapeHtml(s.name)}</strong><p>${escapeHtml(s.note)}${s.url ? ` <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">公式資料を開く</a>` : ""}</p></div>`).join("")}`;
     const about = sourceList.closest(".panel");
@@ -176,7 +207,7 @@
     const stages = [...about.querySelectorAll(".detail-stage")];
     const featureStage = stages.find((stage) => stage.querySelector("h4")?.textContent.includes("この増補版でできること"));
     if (featureStage) {
-      featureStage.querySelector("h4").textContent = "この増補版でできること（v1.8.30）";
+      featureStage.querySelector("h4").textContent = "この増補版でできること（v1.8.31）";
       const list = featureStage.querySelector("ul");
       if (list) list.innerHTML = [
         `${CARD_COUNT}件の支援カードを場面・教科から検索し、関連する自立活動の項目を確認する`,
