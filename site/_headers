@@ -90,3 +90,6 @@
 
 /releases/1.8.31/*
   Cache-Control: no-cache, no-store, must-revalidate
+
+/releases/1.8.32/*
+  Cache-Control: no-cache, no-store, must-revalidate

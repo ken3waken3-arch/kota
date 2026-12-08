@@ -133,6 +133,20 @@ const PROJECT_NOTES = [
     text: "別冊の例題では、漢字・語句の読みと意味を文字の一部や文脈から確かめる（p.1）、数量を一つずつ数えて数字と結ぶ（p.8）、文章題の数量・図・式を対応させる（p.7）。見本の書き写し・見本なしの想起・減法の具体問題は別冊に直接載っていないため、カードやAIの試行案と資料の記述を区別する。学年だけで理解を決めつけない。"
   },
   {
+    id: "P-MEXT-UD",
+    title: "授業UDの探索・点検と個別の配慮",
+    citation: "文部科学省サイト掲載『資料　学びの道標』「支える（授業・学級づくり）」、PDF p.8",
+    kind: "公的サイト掲載の研修資料・活用例",
+    text: "研修例では、まず全体への配慮（UD）を探し、配慮が必要な子どもに有効かを確かめる。実態を踏まえて、UDで補えるか、個別の配慮（合理的配慮を含む）が必要かを検討し、実際の授業を事前検討・事後評価して改善する。研修資料の例であり、個別カードの効果を実証するものではない。URL: https://www.mext.go.jp/content/20251009-mext-tokubetu01-000043060_03.pdf#page=8"
+  },
+  {
+    id: "P-CAST-UDL3",
+    title: "UDL 3.0：目標から障壁と選択肢を設計する",
+    citation: "CAST Universal Design for Learning Guidelines 3.0 (2024), FAQ",
+    kind: "UDLガイドライン",
+    text: "まず具体的な学習目標を明確にし、学習者の多様性を見越して、目標・評価・方法・教材や環境にある障壁を減らす選択肢を設計する。すべての指針を毎回の学習機会に適用する必要はない。URL: https://udlguidelines.cast.org/"
+  },
+  {
     id: "P2-SST",
     title: "SSTは合図を共有し、確認・断り・相談を選ぶ",
     citation: "自立活動の教科書 第1–8巻・合本273ページ 第2巻 pp.32、44、47、50、57; 教科別例題ワークシート14枚 pp.13–14（独自編集例）",
@@ -154,6 +168,10 @@ export function selectProjectSourceNotes(question, evidence = [], mode = "suppor
     add("P1-24-25");
     add("P2-SST");
   }
+  if (/\bUDL\b|ユニバーサル|授業UD|UDさがし|UDチェック|学校全体|共通実践|授業の流れ|学習のゴール|見通し|視覚的な提示/.test(q)) {
+    add("P-MEXT-UD");
+    add("P-CAST-UDL3");
+  }
 
   const hasSubject = mode === "worksheet" || [...subjects].some((value) => /国語|英語|数学|理科|社会|保健体育|体育|技術|家庭|教科/.test(value)) ||
     /国語|漢字|作文|英語|英単語|英文|算数|数学|計算|理科|実験|社会|地図|保健体育|体育|技術|家庭科|教科|ワークシート/.test(q);
@@ -172,6 +190,6 @@ export function selectProjectSourceNotes(question, evidence = [], mode = "suppor
   if (subjectOrQuery("技術", /技術|家庭科|調理|製作|道具|測定/.test(q))) add("P8-TECH");
   if (/漢字|読み書き|書けな|足し算|たし算|引き算|ひき算|加法|減法|計算|数を数|簡単な/.test(q)) add("P8-FOUNDATION");
 
-  const order = ["P1-05-06", "P1-08", "P1-28", "P1-04", "P1-20-23", "P1-24-25", "P2-SST", "P8-212", "P-MEXT-JP", "P-MEXT-MATH-ADD-SUB", "P-MEXT-MATH-MULTIPLICATION", "P-MEXT-MATH-ZERO", "P8-JP", "P8-EN", "P8-MATH", "P8-SCI", "P8-SOC", "P8-PE", "P8-TECH", "P8-FOUNDATION"];
+  const order = ["P1-05-06", "P1-08", "P1-28", "P1-04", "P1-20-23", "P1-24-25", "P-MEXT-UD", "P-CAST-UDL3", "P2-SST", "P8-212", "P-MEXT-JP", "P-MEXT-MATH-ADD-SUB", "P-MEXT-MATH-MULTIPLICATION", "P-MEXT-MATH-ZERO", "P8-JP", "P8-EN", "P8-MATH", "P8-SCI", "P8-SOC", "P8-PE", "P8-TECH", "P8-FOUNDATION"];
   return order.filter((id) => selected.has(id)).map((id) => PROJECT_NOTES.find((note) => note.id === id)).filter(Boolean).slice(0, 10);
 }

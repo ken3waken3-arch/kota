@@ -98,7 +98,12 @@
       name: "プロジェクト提供資料：『教室で使えるコグトレ／特別支援教育のアイデア』（小学校編／中学校・高等学校編）",
       note: "認知・身体・対人関係の支援を検討するための参照資料です。原書の本文・ワークシート・図版をそのまま転載しません。",
       url: ""
-    }
+    },
+    {
+      name: "文部科学省サイト掲載「資料　学びの道標」授業UD・UDチェック",
+      note: "全体への配慮を探し、本人に有効かを確かめ、必要な個別の配慮を検討する校内研修の例です。現行の法令や個別カードの効果を示す資料として扱いません。",
+      url: "https://www.mext.go.jp/content/20251009-mext-tokubetu01-000043060_03.pdf#page=8"
+    },
   ];
 
   const css = `
@@ -161,7 +166,7 @@
     ["240件の初期カードを収録。さらに自分の支援カードを追加できます。", "315件の支援カードを収録。さらに自分の支援カードを追加できます。"],
     ["240件の登録カードの記載をもとに組み立てます。", "選択した支援カードの記載をもとに組み立てます。"],
     ["自由文を240件（初期登録）の支援カードからキーワード検索する", "自由文を315件の支援カードからキーワード検索する"],
-    ["この増補版でできること（v0.9）", "この増補版でできること（v1.8.31）"]
+    ["この増補版でできること（v0.9）", "この増補版でできること（v1.8.32）"]
   ];
   const fixCurrentCopy = (value) => currentCopy.reduce((text, pair) => text.split(pair[0]).join(pair[1]), value);
   if (typeof DATA !== "undefined" && Array.isArray(DATA)) {
@@ -189,7 +194,7 @@
 
   const sourceList = document.querySelector(".source-list");
   const topFlag = document.querySelector(".topflag");
-      if (topFlag) topFlag.textContent = `支援カード${CARD_COUNT}件 · 資料照合AI v1.8.31`;
+      if (topFlag) topFlag.textContent = `支援カード${CARD_COUNT}件 · 資料照合AI v1.8.32`;
   if (sourceList) {
     sourceList.innerHTML = `<p class="source-update-date">出典・編集方針は2026年12月8日に確認済み。現行資料と検討中資料を区別しています。</p>${SOURCES.map((s) => `<div class="source-item"><strong>${escapeHtml(s.name)}</strong><p>${escapeHtml(s.note)}${s.url ? ` <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">公式資料を開く</a>` : ""}</p></div>`).join("")}`;
     const about = sourceList.closest(".panel");
@@ -207,7 +212,7 @@
     const stages = [...about.querySelectorAll(".detail-stage")];
     const featureStage = stages.find((stage) => stage.querySelector("h4")?.textContent.includes("この増補版でできること"));
     if (featureStage) {
-      featureStage.querySelector("h4").textContent = "この増補版でできること（v1.8.31）";
+      featureStage.querySelector("h4").textContent = "この増補版でできること（v1.8.32）";
       const list = featureStage.querySelector("ul");
       if (list) list.innerHTML = [
         `${CARD_COUNT}件の支援カードを場面・教科から検索し、関連する自立活動の項目を確認する`,
