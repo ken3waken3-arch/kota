@@ -63,6 +63,13 @@ const PROJECT_NOTES = [
     text: "加法・減法の意味と式・場面の対応を扱い、減法の場面には取り去った残り（求残）と二つの数量の差（求差）がある。具体物などを通して意味を捉える。D03-14の数え進み、D03-15の一対一対応はカード独自の適用案。"
   },
   {
+    id: "P-MEXT-MATH-ZERO",
+    title: "算数：数としての0の意味",
+    citation: "文部科学省『小学校学習指導要領解説 算数編（平成29年告示）』p.79",
+    kind: "学習指導要領の教科内容",
+    text: "数としての0は、量がない場合、十進位取り記数法の空位、数直線の原点として用いられる。D03-17の場面カード、位取り表、数直線の練習は、この記述を具体例で確かめる編集案。個別カードの効果は未検証。URL: https://www.mext.go.jp/content/20211102-mxt_kyoiku02-100002607_04.pdf#page=85"
+  },
+  {
     id: "P-MEXT-MATH-MULTIPLICATION",
     title: "算数：同じ数ずつのまとまりと乗法",
     citation: "文部科学省『小学校学習指導要領解説 算数編』pp.114–115",
@@ -158,12 +165,13 @@ export function selectProjectSourceNotes(question, evidence = [], mode = "suppor
   const evidenceIds = evidence.map((card) => card.id).join(" ");
   if (/D03-14|D03-15|足し算|たし算|引き算|ひき算|加法|減法|求差|求残/.test(q + " " + evidenceIds)) add("P-MEXT-MATH-ADD-SUB");
   if (/D03-16|かけ算|掛け算|乗法|同じ数ずつ|まとまり/.test(q + " " + evidenceIds)) add("P-MEXT-MATH-MULTIPLICATION");
+  if (/D03-17|0の意味|ゼロ|零|数直線の原点|空位|位取り/.test(q + " " + evidenceIds)) add("P-MEXT-MATH-ZERO");
   if (subjectOrQuery("理科", /理科|実験|観察|変数|考察/.test(q))) add("P8-SCI");
   if (subjectOrQuery("社会", /社会|地図|歴史|地理|公民|統計/.test(q))) add("P8-SOC");
   if (subjectOrQuery("保健体育", /保健体育|体育|運動|ボール|マット/.test(q))) add("P8-PE");
   if (subjectOrQuery("技術", /技術|家庭科|調理|製作|道具|測定/.test(q))) add("P8-TECH");
   if (/漢字|読み書き|書けな|足し算|たし算|引き算|ひき算|加法|減法|計算|数を数|簡単な/.test(q)) add("P8-FOUNDATION");
 
-  const order = ["P1-05-06", "P1-08", "P1-28", "P1-04", "P1-20-23", "P1-24-25", "P2-SST", "P8-212", "P-MEXT-JP", "P-MEXT-MATH-ADD-SUB", "P-MEXT-MATH-MULTIPLICATION", "P8-JP", "P8-EN", "P8-MATH", "P8-SCI", "P8-SOC", "P8-PE", "P8-TECH", "P8-FOUNDATION"];
+  const order = ["P1-05-06", "P1-08", "P1-28", "P1-04", "P1-20-23", "P1-24-25", "P2-SST", "P8-212", "P-MEXT-JP", "P-MEXT-MATH-ADD-SUB", "P-MEXT-MATH-MULTIPLICATION", "P-MEXT-MATH-ZERO", "P8-JP", "P8-EN", "P8-MATH", "P8-SCI", "P8-SOC", "P8-PE", "P8-TECH", "P8-FOUNDATION"];
   return order.filter((id) => selected.has(id)).map((id) => PROJECT_NOTES.find((note) => note.id === id)).filter(Boolean).slice(0, 10);
 }
