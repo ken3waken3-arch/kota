@@ -1,9 +1,11 @@
-const RELEASE = "1.8.32";
+const RELEASE = "1.8.33";
 const SCRIPT_SOURCES = [
   `/releases/${RELEASE}/worksheet-enhancement.js`,
   "/releases/1.8.12/save-location.js",
   `/releases/${RELEASE}/consultation.js`,
   `/releases/${RELEASE}/udl-support.js`,
+  `/releases/${RELEASE}/self-activity-units.js`,
+  `/releases/${RELEASE}/worksheet-reading-support.js`,
 ];
 const VERSIONED_WORKER_SCRIPT = `<script src="/releases/${RELEASE}/update-service-worker.js"></script>`;
 const SCRIPT_HTML = SCRIPT_SOURCES
@@ -32,6 +34,8 @@ export async function onRequest(context) {
     .on('script[src*="save-location.js"]', removeOldEnhancements)
     .on('script[src*="consultation.js"]', removeOldEnhancements)
     .on('script[src*="udl-support.js"]', removeOldEnhancements)
+    .on('script[src*="self-activity-units.js"]', removeOldEnhancements)
+    .on('script[src*="worksheet-reading-support.js"]', removeOldEnhancements)
     .on("body", {
       element(element) {
         element.append(SCRIPT_HTML, { html: true });

@@ -166,7 +166,7 @@
     ["240件の初期カードを収録。さらに自分の支援カードを追加できます。", "315件の支援カードを収録。さらに自分の支援カードを追加できます。"],
     ["240件の登録カードの記載をもとに組み立てます。", "選択した支援カードの記載をもとに組み立てます。"],
     ["自由文を240件（初期登録）の支援カードからキーワード検索する", "自由文を315件の支援カードからキーワード検索する"],
-    ["この増補版でできること（v0.9）", "この増補版でできること（v1.8.32）"]
+    ["この増補版でできること（v0.9）", "この増補版でできること（v1.8.33）"]
   ];
   const fixCurrentCopy = (value) => currentCopy.reduce((text, pair) => text.split(pair[0]).join(pair[1]), value);
   if (typeof DATA !== "undefined" && Array.isArray(DATA)) {
@@ -194,7 +194,7 @@
 
   const sourceList = document.querySelector(".source-list");
   const topFlag = document.querySelector(".topflag");
-      if (topFlag) topFlag.textContent = `支援カード${CARD_COUNT}件 · 資料照合AI v1.8.32`;
+      if (topFlag) topFlag.textContent = `支援カード${CARD_COUNT}件 · 資料照合AI v1.8.33`;
   if (sourceList) {
     sourceList.innerHTML = `<p class="source-update-date">出典・編集方針は2026年12月8日に確認済み。現行資料と検討中資料を区別しています。</p>${SOURCES.map((s) => `<div class="source-item"><strong>${escapeHtml(s.name)}</strong><p>${escapeHtml(s.note)}${s.url ? ` <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">公式資料を開く</a>` : ""}</p></div>`).join("")}`;
     const about = sourceList.closest(".panel");
@@ -212,7 +212,7 @@
     const stages = [...about.querySelectorAll(".detail-stage")];
     const featureStage = stages.find((stage) => stage.querySelector("h4")?.textContent.includes("この増補版でできること"));
     if (featureStage) {
-      featureStage.querySelector("h4").textContent = "この増補版でできること（v1.8.32）";
+      featureStage.querySelector("h4").textContent = "この増補版でできること（v1.8.33）";
       const list = featureStage.querySelector("ul");
       if (list) list.innerHTML = [
         `${CARD_COUNT}件の支援カードを場面・教科から検索し、関連する自立活動の項目を確認する`,
