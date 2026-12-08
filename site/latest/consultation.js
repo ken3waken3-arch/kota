@@ -105,6 +105,13 @@
     .consult-nav{width:100%;display:flex;align-items:center;gap:12px;border:0;background:transparent;color:#41575e;text-align:left;padding:13px 15px;border-radius:12px;font-weight:800;font:inherit;cursor:pointer}
     .consult-nav:hover{background:#e4f4ef;color:#0b4f4c}
     .consult-nav-icon{font-size:19px;width:26px;text-align:center}
+    @media(max-width:600px){
+      .nav{padding:8px 9px;gap:3px}
+      .nav-links{flex:1;min-width:0;justify-content:space-between;gap:0}
+      .nav-btn{flex:0 0 auto;padding:6px 3px}
+      .consult-nav{flex:0 0 auto;width:auto;gap:0;padding:6px 3px}
+      .consult-nav>span:last-child{display:none}
+    }
     #consult-dialog{width:min(760px,calc(100vw - 24px));max-height:min(90vh,900px);padding:0;border:1px solid #dce5df;border-radius:18px;color:#142c35;box-shadow:0 24px 80px #0d252966}
     #consult-dialog::backdrop{background:#132d33a6;backdrop-filter:blur(2px)}
     .consult-head{position:sticky;top:0;z-index:1;background:#fffefa;padding:18px 20px 12px;border-bottom:1px solid #dce5df;display:flex;justify-content:space-between;gap:12px;align-items:center}
@@ -151,7 +158,7 @@
 
   const sourceList = document.querySelector(".source-list");
   const topFlag = document.querySelector(".topflag");
-      if (topFlag) topFlag.textContent = `支援カード${CARD_COUNT}件 · 資料照合AI v1.8.29`;
+      if (topFlag) topFlag.textContent = `支援カード${CARD_COUNT}件 · 資料照合AI v1.8.30`;
   if (sourceList) {
     sourceList.innerHTML = `<p class="source-update-date">出典・編集方針は2026年12月8日に確認済み。現行資料と検討中資料を区別しています。</p>${SOURCES.map((s) => `<div class="source-item"><strong>${escapeHtml(s.name)}</strong><p>${escapeHtml(s.note)}${s.url ? ` <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">公式資料を開く</a>` : ""}</p></div>`).join("")}`;
     const about = sourceList.closest(".panel");
@@ -169,7 +176,7 @@
     const stages = [...about.querySelectorAll(".detail-stage")];
     const featureStage = stages.find((stage) => stage.querySelector("h4")?.textContent.includes("この増補版でできること"));
     if (featureStage) {
-      featureStage.querySelector("h4").textContent = "この増補版でできること（v1.8.29）";
+      featureStage.querySelector("h4").textContent = "この増補版でできること（v1.8.30）";
       const list = featureStage.querySelector("ul");
       if (list) list.innerHTML = [
         `${CARD_COUNT}件の支援カードを場面・教科から検索し、関連する自立活動の項目を確認する`,
