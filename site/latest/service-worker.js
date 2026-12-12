@@ -1,12 +1,13 @@
 const RELEASE = "1.8.38";
+const CONSULTATION_RELEASE = "1.8.41";
 const SIGNAL_RELEASE = "1.8.39";
-const CACHE_RELEASE = "1.8.40";
+const CACHE_RELEASE = "1.8.41";
 const SHARED_RELEASE = "1.8.40";
 const CACHE_NAME = `jiritsu-navi-latest-v${CACHE_RELEASE}`;
 const APP_ENTRY = new URL("./index.html", self.location.href);
 const APP_PATCH = new URL(`../releases/${RELEASE}/worksheet-enhancement.js?v=${RELEASE}`, self.location.href);
 const APP_LOCATION = new URL(`./save-location.js?v=${RELEASE}`, self.location.href);
-const APP_CONSULT = new URL(`../releases/${RELEASE}/consultation.js?v=${RELEASE}`, self.location.href);
+const APP_CONSULT = new URL(`../releases/${CONSULTATION_RELEASE}/consultation.js?v=${CONSULTATION_RELEASE}`, self.location.href);
 const APP_UDL = new URL(`../releases/${RELEASE}/udl-support.js?v=${RELEASE}`, self.location.href);
 const APP_UNITS = new URL(`../releases/${RELEASE}/self-activity-units.js?v=${RELEASE}`, self.location.href);
 const APP_LANGUAGE = new URL(`../releases/${RELEASE}/worksheet-reading-support.js?v=${RELEASE}`, self.location.href);
@@ -31,7 +32,7 @@ async function worksheetResponse(response) {
   const sources = [
     ["worksheet-enhancement.js", `../releases/${RELEASE}/worksheet-enhancement.js?v=${RELEASE}`],
     ["save-location.js", `./save-location.js?v=${RELEASE}`],
-    ["consultation.js", `../releases/${RELEASE}/consultation.js`],
+    ["consultation.js", `../releases/${CONSULTATION_RELEASE}/consultation.js?v=${CONSULTATION_RELEASE}`],
     ["udl-support.js", `../releases/${RELEASE}/udl-support.js?v=${RELEASE}`],
     ["self-activity-units.js", `../releases/${RELEASE}/self-activity-units.js?v=${RELEASE}`],
     ["worksheet-reading-support.js", `../releases/${RELEASE}/worksheet-reading-support.js?v=${RELEASE}`],
