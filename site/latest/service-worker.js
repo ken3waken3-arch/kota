@@ -1,5 +1,7 @@
 const RELEASE = "1.8.38";
-const CACHE_NAME = `jiritsu-navi-latest-v${RELEASE}`;
+const SIGNAL_RELEASE = "1.8.39";
+const CACHE_RELEASE = "1.8.39";
+const CACHE_NAME = `jiritsu-navi-latest-v${CACHE_RELEASE}`;
 const APP_ENTRY = new URL("./index.html", self.location.href);
 const APP_PATCH = new URL(`../releases/${RELEASE}/worksheet-enhancement.js?v=${RELEASE}`, self.location.href);
 const APP_LOCATION = new URL(`./save-location.js?v=${RELEASE}`, self.location.href);
@@ -9,7 +11,8 @@ const APP_UNITS = new URL(`../releases/${RELEASE}/self-activity-units.js?v=${REL
 const APP_LANGUAGE = new URL(`../releases/${RELEASE}/worksheet-reading-support.js?v=${RELEASE}`, self.location.href);
 const APP_ARTWORK = new URL(`../releases/${RELEASE}/illustrations.js?v=${RELEASE}`, self.location.href);
 const APP_PRACTICE = new URL(`../releases/${RELEASE}/practice-evidence.js?v=${RELEASE}`, self.location.href);
-const APP_SHELL = [APP_ENTRY, new URL(`./manifest.webmanifest?v=${RELEASE}`, self.location.href), new URL(`./icon.svg?v=${RELEASE}`, self.location.href), APP_PATCH, APP_LOCATION, APP_CONSULT, APP_UDL, APP_UNITS, APP_LANGUAGE, APP_ARTWORK, APP_PRACTICE];
+const APP_SIGNALS = new URL(`../releases/${SIGNAL_RELEASE}/usage-signals.js?v=${SIGNAL_RELEASE}`, self.location.href);
+const APP_SHELL = [APP_ENTRY, new URL(`./manifest.webmanifest?v=${RELEASE}`, self.location.href), new URL(`./icon.svg?v=${RELEASE}`, self.location.href), APP_PATCH, APP_LOCATION, APP_CONSULT, APP_UDL, APP_UNITS, APP_LANGUAGE, APP_ARTWORK, APP_PRACTICE, APP_SIGNALS];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
@@ -32,6 +35,7 @@ async function worksheetResponse(response) {
     ["worksheet-reading-support.js", `../releases/${RELEASE}/worksheet-reading-support.js?v=${RELEASE}`],
     ["illustrations.js", `../releases/${RELEASE}/illustrations.js?v=${RELEASE}`],
     ["practice-evidence.js", `../releases/${RELEASE}/practice-evidence.js?v=${RELEASE}`],
+    ["usage-signals.js", `../releases/${SIGNAL_RELEASE}/usage-signals.js?v=${SIGNAL_RELEASE}`],
   ];
   let updated = html;
   let scripts = "";

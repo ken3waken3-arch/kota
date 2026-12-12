@@ -1,13 +1,15 @@
-const RELEASE = "1.8.38";
+const RELEASE = "1.8.39";
+const FEATURE_RELEASE = "1.8.38";
 const SCRIPT_SOURCES = [
-  `/releases/${RELEASE}/worksheet-enhancement.js`,
+  `/releases/${FEATURE_RELEASE}/worksheet-enhancement.js`,
   "/releases/1.8.12/save-location.js",
-  `/releases/${RELEASE}/consultation.js`,
-  `/releases/${RELEASE}/udl-support.js`,
-  `/releases/${RELEASE}/self-activity-units.js`,
-  `/releases/${RELEASE}/worksheet-reading-support.js`,
-  `/releases/${RELEASE}/illustrations.js`,
-  `/releases/${RELEASE}/practice-evidence.js`,
+  `/releases/${FEATURE_RELEASE}/consultation.js`,
+  `/releases/${FEATURE_RELEASE}/udl-support.js`,
+  `/releases/${FEATURE_RELEASE}/self-activity-units.js`,
+  `/releases/${FEATURE_RELEASE}/worksheet-reading-support.js`,
+  `/releases/${FEATURE_RELEASE}/illustrations.js`,
+  `/releases/${FEATURE_RELEASE}/practice-evidence.js`,
+  `/releases/${RELEASE}/usage-signals.js`,
 ];
 const VERSIONED_WORKER_SCRIPT = `<script src="/releases/${RELEASE}/update-service-worker.js"></script>`;
 const SCRIPT_HTML = SCRIPT_SOURCES
@@ -40,6 +42,7 @@ export async function onRequest(context) {
     .on('script[src*="worksheet-reading-support.js"]', removeOldEnhancements)
     .on('script[src*="illustrations.js"]', removeOldEnhancements)
     .on('script[src*="practice-evidence.js"]', removeOldEnhancements)
+    .on('script[src*="usage-signals.js"]', removeOldEnhancements)
     .on("body", {
       element(element) {
         element.append(SCRIPT_HTML, { html: true });
