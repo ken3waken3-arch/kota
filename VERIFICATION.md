@@ -1,8 +1,8 @@
 # 自立活動 支援ナビ v1.8.38 検証記録
 
 確認日：2026年12月12日（Asia/Shanghai）  
-GitHub main：機能反映後に確認予定  
-公開URL：[https://jiritsukatsudou.pages.dev/](https://jiritsukatsudou.pages.dev/)（公開中の変更は未確認）  
+GitHub main：機能反映コミット 58a7feec1332dcf0a8f32d8e5961c6bb3b2d5c36 を確認  
+公開URL：[https://jiritsukatsudou.pages.dev/](https://jiritsukatsudou.pages.dev/)（この環境から取得できず、公開中の変更は未確認）  
 標準カード：317件
 
 ## 今回の変更
@@ -23,7 +23,7 @@ GitHub main：機能反映後に確認予定
 - 実践記録補助のスマートフォン幅用CSS、ワークシート印刷用CSS、トップ・/latest/両方のオフラインキャッシュ設定、Middlewareからの機能読込み設定を確認しました。
 - ワークシート生成スクリプトはv1.8.37版と版番号以外の内容が一致しました。前回確認済みの317カード×9形式＝2,853ケースのHTML生成結果を維持します。今回あらためて2,853件すべてを再生成する試験は行っていません。
 - ブラウザー実機、スマートフォン実機、プリンター実機、機内モードでの再起動は未確認です。画面幅・印刷・オフラインの確認は設定とコードの点検です。
-- 配布ZIPは作成後にZIP整合性を確認します。
+- 配布ZIP「自立活動_支援ナビ_v1.8.38_Cloudflare-Pages_Wrangler版.zip」はZIP整合性検査に合格しました。同梱JSONは317件、ID・タイトル重複は0件です。
 - 公開URLでv1.8.38の表示を確認するまでは公開完了と扱いません。
 
 ## 参照資料と限界
