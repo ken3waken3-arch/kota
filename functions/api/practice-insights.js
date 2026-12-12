@@ -17,6 +17,8 @@ const NEXT_SUPPORT_LABELS = {
   repeat: "同じ条件でもう一度反応を見る"
 };
 const requestsByIp = new Map();
+let tableReady = false;
+let tableCreating = null;
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -58,9 +60,16 @@ function reportBand(count) {
 }
 
 async function ensureTable(db) {
-  await db.prepare(
-    "CREATE TABLE IF NOT EXISTS shared_practice_daily (day TEXT NOT NULL, card_id TEXT NOT NULL, response TEXT NOT NULL, next_support TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, card_id, response, next_support))"
-  ).run();
+  if (tableReady) return;
+  if (!tableCreating) {
+    tableCreating = db.prepare(
+      "CREATE TABLE IF NOT EXISTS shared_practice_daily (day TEXT NOT NULL, card_id TEXT NOT NULL, response TEXT NOT NULL, next_support TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, card_id, response, next_support))"
+    ).run().then(() => { tableReady = true; }).catch((error) => {
+      tableCreating = null;
+      throw error;
+    });
+  }
+  await tableCreating;
 }
 
 export async function onRequestGet({ request, env }) {
