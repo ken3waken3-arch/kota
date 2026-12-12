@@ -1,7 +1,8 @@
 const RELEASE = "1.8.38";
-const SIGNAL_RELEASE = "1.8.39";
+const SIGNAL_RELEASE = "1.8.43";
 const SHARED_RELEASE = "1.8.40";
-const CACHE_NAME = "jiritsu-navi-github-v58";
+const PRACTICE_RELEASE = "1.8.45";
+const CACHE_NAME = "jiritsu-navi-github-v59";
 const APP_ENTRY = new URL("./index.html", self.location.href);
 const PATCH_RELEASE_DIR = `./releases/${RELEASE}/`;
 const SAVE_RELEASE_DIR = "./releases/1.8.12/";
@@ -13,7 +14,7 @@ const APP_UDL = new URL(`${RELEASE_DIR}udl-support.js`, self.location.href);
 const APP_UNITS = new URL(`${RELEASE_DIR}self-activity-units.js`, self.location.href);
 const APP_LANGUAGE = new URL(`${RELEASE_DIR}worksheet-reading-support.js`, self.location.href);
 const APP_ARTWORK = new URL(`${RELEASE_DIR}illustrations.js`, self.location.href);
-const APP_PRACTICE = new URL(`${RELEASE_DIR}practice-evidence.js`, self.location.href);
+const APP_PRACTICE = new URL(`./releases/${PRACTICE_RELEASE}/practice-evidence.js`, self.location.href);
 const APP_SIGNALS = new URL(`./releases/${SIGNAL_RELEASE}/usage-signals.js`, self.location.href);
 const APP_SHARED = new URL(`./releases/${SHARED_RELEASE}/shared-ranking.js`, self.location.href);
 const APP_SHELL = [APP_ENTRY, new URL(`./manifest.webmanifest?v=${RELEASE}`, self.location.href), new URL(`./icon.svg?v=${RELEASE}`, self.location.href), APP_PATCH, APP_LOCATION, APP_CONSULT, APP_UDL, APP_UNITS, APP_LANGUAGE, APP_ARTWORK, APP_PRACTICE, APP_SIGNALS, APP_SHARED];
@@ -38,7 +39,7 @@ async function worksheetResponse(response) {
     ["self-activity-units.js", `${RELEASE_DIR}self-activity-units.js`],
     ["worksheet-reading-support.js", `${RELEASE_DIR}worksheet-reading-support.js`],
     ["illustrations.js", `${RELEASE_DIR}illustrations.js`],
-    ["practice-evidence.js", `${RELEASE_DIR}practice-evidence.js`],
+    ["practice-evidence.js", `./releases/${PRACTICE_RELEASE}/practice-evidence.js`],
     ["usage-signals.js", `./releases/${SIGNAL_RELEASE}/usage-signals.js`],
     ["shared-ranking.js", `./releases/${SHARED_RELEASE}/shared-ranking.js`],
   ];
