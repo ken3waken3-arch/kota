@@ -1,5 +1,40 @@
 const PROJECT_NOTES = [
   {
+    id: "BK-TK-EL",
+    title: "通級指導教室と特別支援教室の指導のアイデア 小学校編",
+    citation: "『通級指導教室と特別支援教室の指導のアイデア 小学校編』pp.42–43, 84–85",
+    kind: "提供資料の要点",
+    text: "音と文字を結び付ける国語の支援例と、具体物を使って数量と数字を対応させる算数の例がある。本人が分かりやすい手掛かりや段階を選ぶ独自カードの検討に使う。原書の課題・図版は転載せず、個別の効果を断定しない。"
+  },
+  {
+    id: "BK-TK-SEC",
+    title: "通級指導教室と特別支援教室の指導のアイデア 中学校・高等学校編",
+    citation: "『通級指導教室と特別支援教室の指導のアイデア 中学校・高等学校編』pp.24, 44, 72, 94, 124–127",
+    kind: "提供資料の要点",
+    text: "教科学習や音・文字の対応、自己理解・対人コミュニケーションに関する例を、本人の困りと授業条件を分けて考える参考にする。検査記述には旧版（WISC-IV／WAIS-IV）が含まれるため、現行検査の解釈や診断、指導法の断定には使わない。原書の課題・図版は転載しない。"
+  },
+  {
+    id: "BK-IDEA-EL",
+    title: "特別支援教育のアイデア 小学校編",
+    citation: "『教室でできる特別支援教育のアイデア172 小学校編』pp.50, 58–59, 96–97, 114–115, 122–123",
+    kind: "提供資料の要点",
+    text: "数と量、集団活動の見通し、衝動が先に出る場面、応答方法に関する支援例を参照する。大人が手順・合図を具体化し、本人が選べる応答方法を用意する独自案に生かす。本人の困りの原因や効果をこの資料だけで決めない。"
+  },
+  {
+    id: "BK-IDEA-SEC",
+    title: "特別支援教育のアイデア 中学校・高等学校編",
+    citation: "『教室でできる特別支援教育のアイデア172 中学校・高等学校編』pp.32–33, 76, 86, 102–103, 108–109",
+    kind: "提供資料の要点",
+    text: "数学の視覚的支援、ストレスへの対応、SSTのモデル提示・練習、暗黙のルールの明示に関する例を参照する。「空気を読む」ことを本人に求めず、状況・役割・次の動きを大人が説明する独自案に使う。効果を断定しない。"
+  },
+  {
+    id: "BK-COG",
+    title: "1日5分！教室で使えるコグトレ 困っている子どもを支援する認知トレーニング122",
+    citation: "『1日5分！教室で使えるコグトレ 困っている子どもを支援する認知トレーニング122』pp.34, 36, 54, 70, 88, 114–117, 124, 126, 136, 142, 146, 152–155, 168, 174",
+    kind: "提供資料の要点",
+    text: "注意（視覚探索・聞き取り・集中）、感情統制、危険への気づき、自己理解・依頼・断り、問題解決、身体の使い方に関する練習例を、質問に関連する範囲で参照する。認知機能の診断や心理検査の代替にはせず、原書の課題・図版を転載しない。安全課題は架空の穏やかな場面に置き換え、事故防止は大人の環境整備・見守りを優先する。個別カードの効果は未検証。"
+  },
+  {
     id: "P1-04",
     title: "自立活動の目標と項目",
     citation: "自立活動の教科書 第1巻・合本 p.4",
@@ -201,6 +236,8 @@ const PROJECT_NOTES = [
 
 export function selectProjectSourceNotes(question, evidence = [], mode = "support") {
   const q = String(question || "");
+  const evidenceIds = evidence.map((card) => card.id).join(" ");
+  const asksCognitive = /コグトレ|認知トレーニング|視覚探索|視覚的探索|聞き取り|聴覚|集中(?:力)?|感情統制|感情調整|気持ちの調整|怒り|ストレス|不安|危険|安全|問題解決|解決策|次からどうする|身体の使い方|不器用|体育|運動|衝動|対人|自己理解|断り|依頼|SST|ソーシャルスキル/.test(q + " " + evidenceIds) || /\b(?:L49|N25)\b/.test(evidenceIds);
   const subjects = new Set(evidence.map((card) => String(card.subject || card.area || "")));
   const selected = new Set(["P1-05-06", "P1-08", "P1-28"]);
   const add = (id) => selected.add(id);
@@ -222,6 +259,7 @@ export function selectProjectSourceNotes(question, evidence = [], mode = "suppor
 
   const bookIds = [];
   const addBook = (...ids) => ids.forEach((id) => { if (!bookIds.includes(id)) bookIds.push(id); });
+  if (asksCognitive) addBook("BK-COG");
   if (elementary && (asksAnyLearning || asksSST || /自立活動|指導|支援/.test(q))) {
     if (asksJapanese || asksMath || asksBasic || mode === "worksheet") addBook("BK-TK-EL");
     addBook("BK-IDEA-EL");
@@ -238,8 +276,8 @@ export function selectProjectSourceNotes(question, evidence = [], mode = "suppor
     if (asksSST) addBook("BK-IDEA-EL", "BK-IDEA-SEC", "BK-TK-SEC");
     if (asksAssessment) addBook("BK-TK-SEC");
   }
-  if (/全4冊|４冊|全ての資料|すべての資料|全資料|資料全体/.test(q)) {
-    addBook("BK-TK-EL", "BK-TK-SEC", "BK-IDEA-EL", "BK-IDEA-SEC");
+  if (/全5冊|５冊|全4冊|４冊|全ての資料|すべての資料|全資料|資料全体/.test(q)) {
+    addBook("BK-TK-EL", "BK-TK-SEC", "BK-IDEA-EL", "BK-IDEA-SEC", "BK-COG");
   }
 
   if (/自立活動|6区分|６区分|27項目|２７項目|個別の指導計画/.test(q)) add("P1-04");
@@ -257,7 +295,6 @@ export function selectProjectSourceNotes(question, evidence = [], mode = "suppor
   const hasSubject = asksAnyLearning || /国語|漢字|作文|英語|英単語|英文|算数|数学|計算|理科|実験|社会|地図|保健体育|体育|技術|家庭科|教科|ワークシート/.test(q);
   if (hasSubject) add("P8-212");
   if (asksJapanese) add("P8-JP");
-  const evidenceIds = evidence.map((card) => card.id).join(" ");
   if (/主語|述語|D01-15/.test(q + " " + evidenceIds)) add("P-MEXT-JP");
   if (asksEnglish) add("P8-EN");
   if (asksMath) add("P8-MATH");
