@@ -1,6 +1,7 @@
 const RELEASE = "1.8.38";
 const SIGNAL_RELEASE = "1.8.39";
-const CACHE_NAME = "jiritsu-navi-github-v57";
+const SHARED_RELEASE = "1.8.40";
+const CACHE_NAME = "jiritsu-navi-github-v58";
 const APP_ENTRY = new URL("./index.html", self.location.href);
 const PATCH_RELEASE_DIR = `./releases/${RELEASE}/`;
 const SAVE_RELEASE_DIR = "./releases/1.8.12/";
@@ -14,7 +15,8 @@ const APP_LANGUAGE = new URL(`${RELEASE_DIR}worksheet-reading-support.js`, self.
 const APP_ARTWORK = new URL(`${RELEASE_DIR}illustrations.js`, self.location.href);
 const APP_PRACTICE = new URL(`${RELEASE_DIR}practice-evidence.js`, self.location.href);
 const APP_SIGNALS = new URL(`./releases/${SIGNAL_RELEASE}/usage-signals.js`, self.location.href);
-const APP_SHELL = [APP_ENTRY, new URL(`./manifest.webmanifest?v=${RELEASE}`, self.location.href), new URL(`./icon.svg?v=${RELEASE}`, self.location.href), APP_PATCH, APP_LOCATION, APP_CONSULT, APP_UDL, APP_UNITS, APP_LANGUAGE, APP_ARTWORK, APP_PRACTICE, APP_SIGNALS];
+const APP_SHARED = new URL(`./releases/${SHARED_RELEASE}/shared-ranking.js`, self.location.href);
+const APP_SHELL = [APP_ENTRY, new URL(`./manifest.webmanifest?v=${RELEASE}`, self.location.href), new URL(`./icon.svg?v=${RELEASE}`, self.location.href), APP_PATCH, APP_LOCATION, APP_CONSULT, APP_UDL, APP_UNITS, APP_LANGUAGE, APP_ARTWORK, APP_PRACTICE, APP_SIGNALS, APP_SHARED];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
@@ -38,6 +40,7 @@ async function worksheetResponse(response) {
     ["illustrations.js", `${RELEASE_DIR}illustrations.js`],
     ["practice-evidence.js", `${RELEASE_DIR}practice-evidence.js`],
     ["usage-signals.js", `./releases/${SIGNAL_RELEASE}/usage-signals.js`],
+    ["shared-ranking.js", `./releases/${SHARED_RELEASE}/shared-ranking.js`],
   ];
   let updated = html;
   let scripts = "";

@@ -1,4 +1,4 @@
-const RELEASE = "1.8.39";
+const RELEASE = "1.8.40";
 const FEATURE_RELEASE = "1.8.38";
 const SCRIPT_SOURCES = [
   `/releases/${FEATURE_RELEASE}/worksheet-enhancement.js`,
@@ -9,7 +9,8 @@ const SCRIPT_SOURCES = [
   `/releases/${FEATURE_RELEASE}/worksheet-reading-support.js`,
   `/releases/${FEATURE_RELEASE}/illustrations.js`,
   `/releases/${FEATURE_RELEASE}/practice-evidence.js`,
-  `/releases/${RELEASE}/usage-signals.js`,
+  "/releases/1.8.39/usage-signals.js",
+  `/releases/${RELEASE}/shared-ranking.js`,
 ];
 const VERSIONED_WORKER_SCRIPT = `<script src="/releases/${RELEASE}/update-service-worker.js"></script>`;
 const SCRIPT_HTML = SCRIPT_SOURCES
@@ -43,6 +44,7 @@ export async function onRequest(context) {
     .on('script[src*="illustrations.js"]', removeOldEnhancements)
     .on('script[src*="practice-evidence.js"]', removeOldEnhancements)
     .on('script[src*="usage-signals.js"]', removeOldEnhancements)
+    .on('script[src*="shared-ranking.js"]', removeOldEnhancements)
     .on("body", {
       element(element) {
         element.append(SCRIPT_HTML, { html: true });
