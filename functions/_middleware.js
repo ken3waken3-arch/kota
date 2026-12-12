@@ -2,6 +2,7 @@ const RELEASE = "1.8.40";
 const FEATURE_RELEASE = "1.8.38";
 const CONSULTATION_RELEASE = "1.8.42";
 const PRACTICE_RELEASE = "1.8.45";
+const FOUNDATION_RELEASE = "1.8.45";
 const WORKER_RELEASE = "1.8.45";
 const SCRIPT_SOURCES = [
   `/releases/${FEATURE_RELEASE}/worksheet-enhancement.js`,
@@ -11,6 +12,7 @@ const SCRIPT_SOURCES = [
   `/releases/${FEATURE_RELEASE}/self-activity-units.js`,
   `/releases/${FEATURE_RELEASE}/worksheet-reading-support.js`,
   `/releases/${FEATURE_RELEASE}/illustrations.js`,
+  `/releases/${FOUNDATION_RELEASE}/learning-foundation-cards.js`,
   `/releases/${PRACTICE_RELEASE}/practice-evidence.js`,
   "/releases/1.8.43/usage-signals.js",
   `/releases/${RELEASE}/shared-ranking.js`,
@@ -45,6 +47,7 @@ export async function onRequest(context) {
     .on('script[src*="self-activity-units.js"]', removeOldEnhancements)
     .on('script[src*="worksheet-reading-support.js"]', removeOldEnhancements)
     .on('script[src*="illustrations.js"]', removeOldEnhancements)
+    .on('script[src*="learning-foundation-cards.js"]', removeOldEnhancements)
     .on('script[src*="practice-evidence.js"]', removeOldEnhancements)
     .on('script[src*="usage-signals.js"]', removeOldEnhancements)
     .on('script[src*="shared-ranking.js"]', removeOldEnhancements)
