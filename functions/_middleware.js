@@ -1,7 +1,7 @@
 const RELEASE = "1.8.40";
 const FEATURE_RELEASE = "1.8.38";
-const CONSULTATION_RELEASE = "1.8.41";
-const WORKER_RELEASE = "1.8.41";
+const CONSULTATION_RELEASE = "1.8.42";
+const WORKER_RELEASE = "1.8.42";
 const SCRIPT_SOURCES = [
   `/releases/${FEATURE_RELEASE}/worksheet-enhancement.js`,
   "/releases/1.8.12/save-location.js",
