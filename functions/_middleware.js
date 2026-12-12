@@ -1,7 +1,8 @@
 const RELEASE = "1.8.40";
 const FEATURE_RELEASE = "1.8.38";
 const CONSULTATION_RELEASE = "1.8.42";
-const WORKER_RELEASE = "1.8.43";
+const PRACTICE_RELEASE = "1.8.44";
+const WORKER_RELEASE = "1.8.44";
 const SCRIPT_SOURCES = [
   `/releases/${FEATURE_RELEASE}/worksheet-enhancement.js`,
   "/releases/1.8.12/save-location.js",
@@ -10,7 +11,7 @@ const SCRIPT_SOURCES = [
   `/releases/${FEATURE_RELEASE}/self-activity-units.js`,
   `/releases/${FEATURE_RELEASE}/worksheet-reading-support.js`,
   `/releases/${FEATURE_RELEASE}/illustrations.js`,
-  `/releases/${FEATURE_RELEASE}/practice-evidence.js`,
+  `/releases/${PRACTICE_RELEASE}/practice-evidence.js`,
   "/releases/1.8.43/usage-signals.js",
   `/releases/${RELEASE}/shared-ranking.js`,
 ];
