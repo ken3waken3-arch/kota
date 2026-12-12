@@ -1,7 +1,7 @@
 const RELEASE = "1.8.38";
-const CONSULTATION_RELEASE = "1.8.41";
+const CONSULTATION_RELEASE = "1.8.42";
 const SIGNAL_RELEASE = "1.8.39";
-const CACHE_RELEASE = "1.8.41";
+const CACHE_RELEASE = "1.8.42";
 const SHARED_RELEASE = "1.8.40";
 const CACHE_NAME = `jiritsu-navi-latest-v${CACHE_RELEASE}`;
 const APP_ENTRY = new URL("./index.html", self.location.href);
