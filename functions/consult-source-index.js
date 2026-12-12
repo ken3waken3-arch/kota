@@ -166,8 +166,38 @@ const PROJECT_NOTES = [
     citation: "自立活動の教科書 第1–8巻・合本273ページ 第2巻 pp.32、44、47、50、57; 教科別例題ワークシート14枚 pp.13–14（独自編集例）",
     kind: "編集資料・独自例",
     text: "対人場面の練習は『普通にふるまう』ことを目標にしない。いじめ・圧力・安全と本人の希望を先に確認し、表情や言葉の意図を決めつけない。暗黙の合図や次の動きは大人が具体的な言葉・見える手掛かりにして共有する。本人は短く確認する、返事を待つ、断る・保留する・大人に相談する方法を選べる。動く前に止まる合図と、見えた事実とまだ分からないことを分ける別冊例は独自編集で、効果未検証。"
+  },
+  {
+    "id": "BK-TK-EL",
+    "title": "通級指導教室と特別支援教室の指導のアイデア 小学校編",
+    "citation": "pp.42–43、84–85",
+    "kind": "提供書籍の要点（小学校）",
+    "text": "国語では音を分けて捉える課題や文字・絵カードを使う例、算数では具体物を一つずつ数えて数字に結ぶ例を参照する。AIは、音・語の理解・書字、数量・数字・計算を分けて確認し、本人が使える物・図・カードを選ぶ試案に生かす。ページの指導例をそのまま全員に当てはめず、個別カードの効果が検証済みとは扱わない。"
+  },
+  {
+    "id": "BK-TK-SEC",
+    "title": "通級指導教室と特別支援教室の指導のアイデア 中学校・高等学校編",
+    "citation": "pp.24、44、72、94、124–127",
+    "kind": "提供書籍の要点（中学校・高等学校）",
+    "text": "国語・数学・英語の学習上の困難、英語の音と文字の対応、自立活動・コミュニケーションの例を参照する。p.24の心理検査の記述はWISC-IV・WAIS-IV等の旧版を含むため、現行検査の解釈や診断に流用しない。検査結果だけで支援を決めず、学校での課題、提示・環境、本人の反応と希望、実施者等の説明を合わせて考える。"
+  },
+  {
+    "id": "BK-IDEA-EL",
+    "title": "教室でできる特別支援教育のアイデア172 小学校編",
+    "citation": "pp.50、58–59、96–97、114–115、122–123",
+    "kind": "提供書籍の要点（小学校）",
+    "text": "数と量の対応、集団活動のテーマ・流れ・タイマーの見える化、衝動が先に出る場面の振り返り合図、はい・いいえカード等の応答手段の例を参照する。本人だけに行動の修正を求めず、大人が先に合図・手順・役割を明確にし、発話以外の応答も選べるようにする。行動点数などの例は効果の証明と扱わず、罰や一律の報酬に置き換えない。"
+  },
+  {
+    "id": "BK-IDEA-SEC",
+    "title": "教室でできる特別支援教育のアイデア 中学校・高等学校編",
+    "citation": "pp.32–33、76、86、102–103、108–109",
+    "kind": "提供書籍の要点（中学校・高等学校）",
+    "text": "数式カードと視覚・具体物の活用、怒り・ストレスへの支援、SSTでのモデル提示・ロールプレイ・具体的な振り返り、暗黙のルールを明示する例を参照する。「空気を読む」ことを本人に求めず、大人が出来事・合図・次の動きを具体化する。いじめ・圧力・安全上の問題を本人の読み違いと決めつけない。紹介される例は個別の効果保証ではない。"
   }
 ];
+
+
 
 export function selectProjectSourceNotes(question, evidence = [], mode = "support") {
   const q = String(question || "");
@@ -176,26 +206,61 @@ export function selectProjectSourceNotes(question, evidence = [], mode = "suppor
   const add = (id) => selected.add(id);
   const subjectOrQuery = (subject, matched) => [...subjects].some((value) => value.includes(subject)) || matched;
 
+  const elementary = /小学校|小学生|小学部|小学校編|低学年|高学年/.test(q);
+  const secondary = /中学校|中学生|中学部|高校|高等学校|中学校・高等学校|高校生/.test(q);
+  const asksJapanese = subjectOrQuery("国語", /国語|漢字|ひらがな|カタカナ|音読|読解|語彙|語句|書き取り|作文|書き写し/.test(q));
+  const asksEnglish = subjectOrQuery("英語", /英語|英単語|英文|スペル|英作文|リスニング/.test(q));
+  const asksMath = subjectOrQuery("数学", /算数|数学|計算|足し算|たし算|引き算|ひき算|加法|減法|分数|小数|かけ算|掛け算|乗法/.test(q));
+  const asksBasic = /漢字|ひらがな|カタカナ|読み書き|書き取り|足し算|たし算|引き算|ひき算|数を数|数字|数量/.test(q);
+  const asksSST = /SST|ソーシャルスキル|空気|友達|友人|会話|相手|人間関係|援助要請|割り込|衝動|集団活動|グループ|暗黙|断り方|相談の仕方/.test(q);
+  const asksAssessment = /WISC|心理検査|知能検査|認知検査|検査結果|検査プロフィール|アセスメント/.test(q);
+  const asksAnyLearning = mode === "worksheet" || asksJapanese || asksEnglish || asksMath ||
+    subjectOrQuery("理科", /理科|実験|実験結果|変数|考察|器具|観察記録/.test(q)) ||
+    subjectOrQuery("社会", /社会|地図|歴史|地理|公民|統計/.test(q)) ||
+    subjectOrQuery("保健体育", /保健体育|体育|運動|ボール|マット/.test(q)) ||
+    subjectOrQuery("技術", /技術|家庭科|調理|製作|道具|測定/.test(q));
+
+  const bookIds = [];
+  const addBook = (...ids) => ids.forEach((id) => { if (!bookIds.includes(id)) bookIds.push(id); });
+  if (elementary && (asksAnyLearning || asksSST || /自立活動|指導|支援/.test(q))) {
+    if (asksJapanese || asksMath || asksBasic || mode === "worksheet") addBook("BK-TK-EL");
+    addBook("BK-IDEA-EL");
+  }
+  if (secondary && (asksAnyLearning || asksSST || asksAssessment || /自立活動|指導|支援/.test(q))) {
+    if (asksEnglish || asksMath || asksJapanese || asksAssessment || mode === "worksheet") addBook("BK-TK-SEC");
+    addBook("BK-IDEA-SEC");
+  }
+  if (!elementary && !secondary) {
+    if (asksBasic) addBook("BK-TK-EL", "BK-IDEA-EL");
+    if (asksJapanese && !asksBasic) addBook("BK-TK-EL", "BK-TK-SEC");
+    if (asksEnglish) addBook("BK-TK-SEC", "BK-IDEA-SEC");
+    if (asksMath && !asksBasic) addBook("BK-TK-EL", "BK-TK-SEC", "BK-IDEA-SEC");
+    if (asksSST) addBook("BK-IDEA-EL", "BK-IDEA-SEC", "BK-TK-SEC");
+    if (asksAssessment) addBook("BK-TK-SEC");
+  }
+  if (/全4冊|４冊|全ての資料|すべての資料|全資料|資料全体/.test(q)) {
+    addBook("BK-TK-EL", "BK-TK-SEC", "BK-IDEA-EL", "BK-IDEA-SEC");
+  }
+
   if (/自立活動|6区分|６区分|27項目|２７項目|個別の指導計画/.test(q)) add("P1-04");
   if (/始め|取りかか|集中|注意|気持ち|感情|不安|予定変更|切り替|衝動|考える前|落ち着/.test(q)) add("P1-20-23");
   if (/SST|空気|友達|友人|会話|相手|人間関係|助け|援助要請|衝動|順番を待|割り込/.test(q)) {
     add("P1-24-25");
     add("P2-SST");
   }
-  if (/WISC|心理検査|知能検査|認知検査|検査結果|検査プロフィール|アセスメント/.test(q)) add("P-MEXT-ASSESSMENT");
+  if (asksAssessment) add("P-MEXT-ASSESSMENT");
   if (/\bUDL\b|ユニバーサル|授業UD|UDさがし|UDチェック|学校全体|共通実践|授業の流れ|学習のゴール|見通し|視覚的な提示/.test(q)) {
     add("P-MEXT-UD");
     add("P-CAST-UDL3");
   }
 
-  const hasSubject = mode === "worksheet" || [...subjects].some((value) => /国語|英語|数学|理科|社会|保健体育|体育|技術|家庭|教科/.test(value)) ||
-    /国語|漢字|作文|英語|英単語|英文|算数|数学|計算|理科|実験|社会|地図|保健体育|体育|技術|家庭科|教科|ワークシート/.test(q);
+  const hasSubject = asksAnyLearning || /国語|漢字|作文|英語|英単語|英文|算数|数学|計算|理科|実験|社会|地図|保健体育|体育|技術|家庭科|教科|ワークシート/.test(q);
   if (hasSubject) add("P8-212");
-  if (subjectOrQuery("国語", /国語|漢字|作文|音読|読解|語彙|語句|書き写し/.test(q))) add("P8-JP");
-  if (/主語|述語|D01-15/.test(q + " " + evidence.map((card) => card.id).join(" "))) add("P-MEXT-JP");
-  if (subjectOrQuery("英語", /英語|英単語|英文|スペル|英作文|リスニング/.test(q))) add("P8-EN");
-  if (subjectOrQuery("数学", /数学|算数|足し算|たし算|引き算|ひき算|計算|分数|小数|かけ算|掛け算|乗法/.test(q))) add("P8-MATH");
+  if (asksJapanese) add("P8-JP");
   const evidenceIds = evidence.map((card) => card.id).join(" ");
+  if (/主語|述語|D01-15/.test(q + " " + evidenceIds)) add("P-MEXT-JP");
+  if (asksEnglish) add("P8-EN");
+  if (asksMath) add("P8-MATH");
   if (/D03-14|D03-15|足し算|たし算|引き算|ひき算|加法|減法|求差|求残/.test(q + " " + evidenceIds)) add("P-MEXT-MATH-ADD-SUB");
   if (/D03-16|かけ算|掛け算|乗法|同じ数ずつ|まとまり/.test(q + " " + evidenceIds)) add("P-MEXT-MATH-MULTIPLICATION");
   if (/D03-17|0の意味|ゼロ|零|数直線の原点|空位|位取り/.test(q + " " + evidenceIds)) add("P-MEXT-MATH-ZERO");
@@ -205,6 +270,18 @@ export function selectProjectSourceNotes(question, evidence = [], mode = "suppor
   if (subjectOrQuery("技術", /技術|家庭科|調理|製作|道具|測定/.test(q))) add("P8-TECH");
   if (/漢字|読み書き|書けな|足し算|たし算|引き算|ひき算|加法|減法|計算|数を数|簡単な/.test(q)) add("P8-FOUNDATION");
 
-  const order = ["P1-05-06", "P1-08", "P1-28", "P1-04", "P1-20-23", "P1-24-25", "P-MEXT-UD", "P-MEXT-ASSESSMENT", "P-CAST-UDL3", "P2-SST", "P8-212", "P-MEXT-JP", "P-MEXT-MATH-ADD-SUB", "P-MEXT-MATH-MULTIPLICATION", "P-MEXT-MATH-ZERO", "P8-JP", "P8-EN", "P8-MATH", "P8-SCI", "P8-SOC", "P8-PE", "P8-TECH", "P8-FOUNDATION"];
-  return order.filter((id) => selected.has(id)).map((id) => PROJECT_NOTES.find((note) => note.id === id)).filter(Boolean).slice(0, 10);
+  const commonOrder = ["P1-05-06", "P1-08", "P1-28"];
+  const bookOrder = bookIds;
+  const supportingOrder = [
+    "P1-04", "P1-20-23", "P1-24-25", "P2-SST", "P-MEXT-UD",
+    "P-MEXT-ASSESSMENT", "P-CAST-UDL3", "P8-212", "P-MEXT-JP",
+    "P-MEXT-MATH-ADD-SUB", "P-MEXT-MATH-MULTIPLICATION", "P-MEXT-MATH-ZERO",
+    "P8-JP", "P8-EN", "P8-MATH", "P8-SCI", "P8-SOC", "P8-PE", "P8-TECH", "P8-FOUNDATION"
+  ];
+  return [...commonOrder, ...bookOrder, ...supportingOrder]
+    .filter((id, index, all) => selected.has(id) || bookIds.includes(id))
+    .filter((id, index, all) => all.indexOf(id) === index)
+    .map((id) => PROJECT_NOTES.find((note) => note.id === id))
+    .filter(Boolean)
+    .slice(0, 10);
 }
