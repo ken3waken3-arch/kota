@@ -132,7 +132,7 @@
     "<p>ほかの端末から共有された選択式の記録をカード別に表示します。5件以上で回数の帯を示します。利用者数や効果の評価ではありません。</p>" +
     '<label class="pe-share-check"><input type="checkbox" id="practice-share-consent"><span>これから保存する記録の一部を、匿名集計に任意で共有する</span></label>' +
     "<p>共有するのは標準カードID・選択式の反応・任意の調整区分だけ。自由記述や検査情報は送りません。既存記録は送信されず、オフにすると今後の送信を止めます。</p>" +
-    '<details><summary>共有内容・保存期間・集計を見る</summary><p>接続元IPは不正送信防止に一時利用しますが、実践集計表には保存しません。送信はオンライン時に1端末・1カードにつき1日1回です。個別の報告は集計後に取り消せず、90日で集計から削除します。</p><div id="shared-practice-content">カードを選ぶとオンラインで確認します。</div></details>';
+    '<details><summary>共有内容・保存期間・集計を見る</summary><p>接続元IPは不正送信防止に一時利用しますが、実践集計表には保存しません。このブラウザでは同じカードの送信を1日1回までにします。個別の報告は集計後に取り消せません。表示は直近90日分で、90日より古い行は新しい報告の時に削除します。</p><div id="shared-practice-content">カードを選ぶとオンラインで確認します。</div></details>';
   const dateLabel = form.querySelector('label[for="record-date"]');
   const dateInput = document.getElementById("record-date");
   const burdenLabel = form.querySelector('label[for="record-burden"]');
@@ -178,6 +178,7 @@
     burden:"負担・中断希望を示す反応"
   };
   const sharedContent = document.getElementById("shared-practice-content");
+  const sharedDetails = sharedPanel.querySelector("details");
   const sharedCardSelect = document.getElementById("record-card");
   function sharedBand(value) {
     return typeof value === "string" && /^(5件以上|10件以上|20件以上)$/.test(value) ? value : "";
@@ -222,9 +223,13 @@
     }
   }
   if (sharedCardSelect) {
-    sharedCardSelect.addEventListener("change", () => loadSharedPractice(sharedCardSelect.value));
-    loadSharedPractice(sharedCardSelect.value);
+    sharedCardSelect.addEventListener("change", () => {
+      if (sharedDetails && sharedDetails.open) loadSharedPractice(sharedCardSelect.value);
+    });
   }
+  if (sharedDetails) sharedDetails.addEventListener("toggle", () => {
+    if (sharedDetails.open && sharedCardSelect) loadSharedPractice(sharedCardSelect.value);
+  });
   if (consentBox) consentBox.addEventListener("change", () => {
     try { localStorage.setItem(sharedConsentKey, consentBox.checked ? "yes" : "no"); } catch (_) {}
   });
@@ -241,7 +246,7 @@
       });
       if (!response.ok) { try { localStorage.removeItem(key); } catch (_) {} return; }
       try { localStorage.setItem(key,"yes"); } catch (_) {}
-      loadSharedPractice(entry.card);
+      if (sharedDetails && sharedDetails.open) loadSharedPractice(entry.card);
     } catch (_) { try { localStorage.removeItem(key); } catch (__) {} }
   }
 
