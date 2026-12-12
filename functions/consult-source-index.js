@@ -147,6 +147,13 @@ const PROJECT_NOTES = [
     text: "研修例では、まず全体への配慮（UD）を探し、配慮が必要な子どもに有効かを確かめる。実態を踏まえて、UDで補えるか、個別の配慮（合理的配慮を含む）が必要かを検討し、実際の授業を事前検討・事後評価して改善する。研修資料の例であり、個別カードの効果を実証するものではない。URL: https://www.mext.go.jp/content/20251009-mext-tokubetu01-000043060_03.pdf#page=8"
   },
   {
+    id: "P-MEXT-ASSESSMENT",
+    title: "心理検査と学校場面の実態を合わせた検討",
+    citation: "文部科学省『教育支援資料』「9 学習障害」p.290",
+    kind: "公的な教育支援資料",
+    text: "この章では、学習面・生活面の行動観察や心理アセスメントを合わせ、検査結果の内容を子供の実態と関連させて総合的に見ることを示す。検査結果を単独で支援方法へ置き換えず、学校での困難、本人の希望、課題・提示・環境を照らして考える。障害種別の章にある記述であり、個々の指標だけから診断・原因・効果を決める根拠ではない。URL: https://www.mext.go.jp/content/20211014-mxt_tokubetu02-000018454_13.pdf#page=6"
+  },
+  {
     id: "P-CAST-UDL3",
     title: "UDL 3.0：目標から障壁と選択肢を設計する",
     citation: "CAST Universal Design for Learning Guidelines 3.0 (2024), FAQ",
@@ -175,6 +182,7 @@ export function selectProjectSourceNotes(question, evidence = [], mode = "suppor
     add("P1-24-25");
     add("P2-SST");
   }
+  if (/WISC|心理検査|知能検査|認知検査|検査結果|検査プロフィール|アセスメント/.test(q)) add("P-MEXT-ASSESSMENT");
   if (/\bUDL\b|ユニバーサル|授業UD|UDさがし|UDチェック|学校全体|共通実践|授業の流れ|学習のゴール|見通し|視覚的な提示/.test(q)) {
     add("P-MEXT-UD");
     add("P-CAST-UDL3");
@@ -191,12 +199,12 @@ export function selectProjectSourceNotes(question, evidence = [], mode = "suppor
   if (/D03-14|D03-15|足し算|たし算|引き算|ひき算|加法|減法|求差|求残/.test(q + " " + evidenceIds)) add("P-MEXT-MATH-ADD-SUB");
   if (/D03-16|かけ算|掛け算|乗法|同じ数ずつ|まとまり/.test(q + " " + evidenceIds)) add("P-MEXT-MATH-MULTIPLICATION");
   if (/D03-17|0の意味|ゼロ|零|数直線の原点|空位|位取り/.test(q + " " + evidenceIds)) add("P-MEXT-MATH-ZERO");
-  if (subjectOrQuery("理科", /理科|実験|観察|変数|考察/.test(q))) add("P8-SCI");
+  if (subjectOrQuery("理科", /理科|実験|実験結果|変数|考察|器具|観察記録/.test(q))) add("P8-SCI");
   if (subjectOrQuery("社会", /社会|地図|歴史|地理|公民|統計/.test(q))) add("P8-SOC");
   if (subjectOrQuery("保健体育", /保健体育|体育|運動|ボール|マット/.test(q))) add("P8-PE");
   if (subjectOrQuery("技術", /技術|家庭科|調理|製作|道具|測定/.test(q))) add("P8-TECH");
   if (/漢字|読み書き|書けな|足し算|たし算|引き算|ひき算|加法|減法|計算|数を数|簡単な/.test(q)) add("P8-FOUNDATION");
 
-  const order = ["P1-05-06", "P1-08", "P1-28", "P1-04", "P1-20-23", "P1-24-25", "P-MEXT-UD", "P-CAST-UDL3", "P2-SST", "P8-212", "P-MEXT-JP", "P-MEXT-MATH-ADD-SUB", "P-MEXT-MATH-MULTIPLICATION", "P-MEXT-MATH-ZERO", "P8-JP", "P8-EN", "P8-MATH", "P8-SCI", "P8-SOC", "P8-PE", "P8-TECH", "P8-FOUNDATION"];
+  const order = ["P1-05-06", "P1-08", "P1-28", "P1-04", "P1-20-23", "P1-24-25", "P-MEXT-UD", "P-MEXT-ASSESSMENT", "P-CAST-UDL3", "P2-SST", "P8-212", "P-MEXT-JP", "P-MEXT-MATH-ADD-SUB", "P-MEXT-MATH-MULTIPLICATION", "P-MEXT-MATH-ZERO", "P8-JP", "P8-EN", "P8-MATH", "P8-SCI", "P8-SOC", "P8-PE", "P8-TECH", "P8-FOUNDATION"];
   return order.filter((id) => selected.has(id)).map((id) => PROJECT_NOTES.find((note) => note.id === id)).filter(Boolean).slice(0, 10);
 }

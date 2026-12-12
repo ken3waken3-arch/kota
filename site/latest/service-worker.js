@@ -1,4 +1,4 @@
-const RELEASE = "1.8.37";
+const RELEASE = "1.8.38";
 const CACHE_NAME = `jiritsu-navi-latest-v${RELEASE}`;
 const APP_ENTRY = new URL("./index.html", self.location.href);
 const APP_PATCH = new URL(`../releases/${RELEASE}/worksheet-enhancement.js?v=${RELEASE}`, self.location.href);
@@ -8,7 +8,8 @@ const APP_UDL = new URL(`../releases/${RELEASE}/udl-support.js?v=${RELEASE}`, se
 const APP_UNITS = new URL(`../releases/${RELEASE}/self-activity-units.js?v=${RELEASE}`, self.location.href);
 const APP_LANGUAGE = new URL(`../releases/${RELEASE}/worksheet-reading-support.js?v=${RELEASE}`, self.location.href);
 const APP_ARTWORK = new URL(`../releases/${RELEASE}/illustrations.js?v=${RELEASE}`, self.location.href);
-const APP_SHELL = [APP_ENTRY, new URL(`./manifest.webmanifest?v=${RELEASE}`, self.location.href), new URL(`./icon.svg?v=${RELEASE}`, self.location.href), APP_PATCH, APP_LOCATION, APP_CONSULT, APP_UDL, APP_UNITS, APP_LANGUAGE, APP_ARTWORK];
+const APP_PRACTICE = new URL(`../releases/${RELEASE}/practice-evidence.js?v=${RELEASE}`, self.location.href);
+const APP_SHELL = [APP_ENTRY, new URL(`./manifest.webmanifest?v=${RELEASE}`, self.location.href), new URL(`./icon.svg?v=${RELEASE}`, self.location.href), APP_PATCH, APP_LOCATION, APP_CONSULT, APP_UDL, APP_UNITS, APP_LANGUAGE, APP_ARTWORK, APP_PRACTICE];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
@@ -30,6 +31,7 @@ async function worksheetResponse(response) {
     ["self-activity-units.js", `../releases/${RELEASE}/self-activity-units.js?v=${RELEASE}`],
     ["worksheet-reading-support.js", `../releases/${RELEASE}/worksheet-reading-support.js?v=${RELEASE}`],
     ["illustrations.js", `../releases/${RELEASE}/illustrations.js?v=${RELEASE}`],
+    ["practice-evidence.js", `../releases/${RELEASE}/practice-evidence.js?v=${RELEASE}`],
   ];
   let updated = html;
   let scripts = "";
