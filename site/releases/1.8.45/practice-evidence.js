@@ -106,6 +106,7 @@
   fieldBlock.innerHTML =
     "<h3>本人の反応</h3>" +
     "<p class='pe-quick'>カードを選ぶ → 支援を試す → 反応を見る → 次の一手を一つ決める</p>" +
+    '<p class="pe-quick">入力例（架空）：手順カードを使う → 本人が一つ目を始めた → 次回も同じ手順カードを机に置き、始め方を確かめる</p>' +
     '<div class="pe-field"><label for="practice-response">本人の反応</label><select id="practice-response" class="pe-select">' +
       Object.entries(responseLabels).map(([k,v]) => '<option value="'+escape(k)+'"'+(k==="unknown"?' selected':'')+'>'+escape(v)+'</option>').join("") +
     "</select></div>" +
@@ -129,7 +130,8 @@
   sharedPanel.className = "panel";
   sharedPanel.innerHTML =
     "<h3>みんなの実践データ</h3>" +
-    "<p>ほかの端末から共有された選択式の記録をカード別に表示します。5件以上で回数の帯を示します。利用者数や効果の評価ではありません。</p>" +
+    "<p>自分の詳しい記録は端末内だけに保存されます。共有に同意した新しい記録から、標準カードごとの選択式集計を全員が見られます。</p>" +
+    '<p class="pe-quick">流れ：カードを使う → 反応を記録 → 共有は任意 → 1カード5件以上で全員に回数帯を表示</p>' +
     '<label class="pe-share-check"><input type="checkbox" id="practice-share-consent"><span>これから保存する記録の一部を、匿名集計に任意で共有する</span></label>' +
     "<p>共有するのは標準カードID・選択式の反応・任意の調整区分だけ。自由記述や検査情報は送りません。既存記録は送信されず、オフにすると今後の送信を止めます。</p>" +
     '<details><summary>共有内容・保存期間・集計を見る</summary><p>接続元IPは不正送信防止に一時利用しますが、実践集計表には保存しません。このブラウザでは同じカードの送信を1日1回までにします。個別の報告は集計後に取り消せません。表示は直近90日分で、90日より古い行は新しい報告の時に削除します。</p><div id="shared-practice-content">カードを選ぶとオンラインで確認します。</div></details>';
