@@ -1,9 +1,11 @@
 const RELEASE = "1.8.40";
 const FEATURE_RELEASE = "1.8.38";
+const CONSULTATION_RELEASE = "1.8.41";
+const WORKER_RELEASE = "1.8.41";
 const SCRIPT_SOURCES = [
   `/releases/${FEATURE_RELEASE}/worksheet-enhancement.js`,
   "/releases/1.8.12/save-location.js",
-  `/releases/${FEATURE_RELEASE}/consultation.js`,
+  `/releases/${CONSULTATION_RELEASE}/consultation.js`,
   `/releases/${FEATURE_RELEASE}/udl-support.js`,
   `/releases/${FEATURE_RELEASE}/self-activity-units.js`,
   `/releases/${FEATURE_RELEASE}/worksheet-reading-support.js`,
@@ -12,7 +14,7 @@ const SCRIPT_SOURCES = [
   "/releases/1.8.39/usage-signals.js",
   `/releases/${RELEASE}/shared-ranking.js`,
 ];
-const VERSIONED_WORKER_SCRIPT = `<script src="/releases/${RELEASE}/update-service-worker.js"></script>`;
+const VERSIONED_WORKER_SCRIPT = `<script src="/releases/${WORKER_RELEASE}/update-service-worker.js"></script>`;
 const SCRIPT_HTML = SCRIPT_SOURCES
   .map((source) => `<script src="${source}"></script>`)
   .join("");
