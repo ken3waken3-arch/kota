@@ -1,24 +1,26 @@
 const RELEASE = "1.8.38";
+const FOUNDATION_RELEASE = "1.8.45";
 const CONSULTATION_RELEASE = "1.8.42";
 const SIGNAL_RELEASE = "1.8.43";
 const PRACTICE_RELEASE = "1.8.47";
-const CACHE_RELEASE = "1.8.49";
+const CACHE_RELEASE = "1.8.49-offline1";
 const PLANNER_RELEASE = "1.8.49";
 const SHARED_RELEASE = "1.8.40";
 const CACHE_NAME = `jiritsu-navi-latest-v${CACHE_RELEASE}`;
-const APP_ENTRY = new URL("./index.html", self.location.href);
+const APP_ENTRY = new URL("../index.html", self.location.href);
 const APP_PATCH = new URL(`../releases/${RELEASE}/worksheet-enhancement.js?v=${RELEASE}`, self.location.href);
-const APP_LOCATION = new URL(`./save-location.js?v=${RELEASE}`, self.location.href);
+const APP_LOCATION = new URL(`../releases/1.8.12/save-location.js?v=1.8.12`, self.location.href);
 const APP_CONSULT = new URL(`../releases/${CONSULTATION_RELEASE}/consultation.js?v=${CONSULTATION_RELEASE}`, self.location.href);
 const APP_UDL = new URL(`../releases/${RELEASE}/udl-support.js?v=${RELEASE}`, self.location.href);
 const APP_UNITS = new URL(`../releases/${RELEASE}/self-activity-units.js?v=${RELEASE}`, self.location.href);
 const APP_LANGUAGE = new URL(`../releases/${RELEASE}/worksheet-reading-support.js?v=${RELEASE}`, self.location.href);
 const APP_ARTWORK = new URL(`../releases/${RELEASE}/illustrations.js?v=${RELEASE}`, self.location.href);
+const APP_FOUNDATION = new URL(`../releases/${FOUNDATION_RELEASE}/learning-foundation-cards.js?v=${FOUNDATION_RELEASE}`, self.location.href);
 const APP_PRACTICE = new URL(`../releases/${PRACTICE_RELEASE}/practice-evidence.js?v=${PRACTICE_RELEASE}`, self.location.href);
 const APP_SIGNALS = new URL(`../releases/${SIGNAL_RELEASE}/usage-signals.js?v=${SIGNAL_RELEASE}`, self.location.href);
 const APP_SHARED = new URL(`../releases/${SHARED_RELEASE}/shared-ranking.js?v=${SHARED_RELEASE}`, self.location.href);
 const APP_PLANNER = new URL(`../releases/${PLANNER_RELEASE}/lesson-planner.js?v=${PLANNER_RELEASE}`, self.location.href);
-const APP_SHELL = [APP_ENTRY, new URL(`./manifest.webmanifest?v=${RELEASE}`, self.location.href), new URL(`./icon.svg?v=${RELEASE}`, self.location.href), APP_PATCH, APP_LOCATION, APP_CONSULT, APP_UDL, APP_UNITS, APP_LANGUAGE, APP_ARTWORK, APP_PRACTICE, APP_SIGNALS, APP_SHARED, APP_PLANNER];
+const APP_SHELL = [APP_ENTRY, new URL(`./manifest.webmanifest?v=${RELEASE}`, self.location.href), new URL(`./icon.svg?v=${RELEASE}`, self.location.href), APP_PATCH, APP_LOCATION, APP_CONSULT, APP_UDL, APP_UNITS, APP_LANGUAGE, APP_ARTWORK, APP_FOUNDATION, APP_PRACTICE, APP_SIGNALS, APP_SHARED, APP_PLANNER];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
@@ -34,12 +36,13 @@ async function worksheetResponse(response) {
   const html = await response.text();
   const sources = [
     ["worksheet-enhancement.js", `../releases/${RELEASE}/worksheet-enhancement.js?v=${RELEASE}`],
-    ["save-location.js", `./save-location.js?v=${RELEASE}`],
+    ["save-location.js", `../releases/1.8.12/save-location.js?v=1.8.12`],
     ["consultation.js", `../releases/${CONSULTATION_RELEASE}/consultation.js?v=${CONSULTATION_RELEASE}`],
     ["udl-support.js", `../releases/${RELEASE}/udl-support.js?v=${RELEASE}`],
     ["self-activity-units.js", `../releases/${RELEASE}/self-activity-units.js?v=${RELEASE}`],
     ["worksheet-reading-support.js", `../releases/${RELEASE}/worksheet-reading-support.js?v=${RELEASE}`],
     ["illustrations.js", `../releases/${RELEASE}/illustrations.js?v=${RELEASE}`],
+    ["learning-foundation-cards.js", `../releases/${FOUNDATION_RELEASE}/learning-foundation-cards.js?v=${FOUNDATION_RELEASE}`],
     ["practice-evidence.js", `../releases/${PRACTICE_RELEASE}/practice-evidence.js?v=${PRACTICE_RELEASE}`],
     ["usage-signals.js", `../releases/${SIGNAL_RELEASE}/usage-signals.js?v=${SIGNAL_RELEASE}`],
     ["shared-ranking.js", `../releases/${SHARED_RELEASE}/shared-ranking.js?v=${SHARED_RELEASE}`],

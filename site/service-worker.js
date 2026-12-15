@@ -1,17 +1,18 @@
 const RELEASE = "1.8.38";
+const CONSULTATION_RELEASE = "1.8.42";
 const SIGNAL_RELEASE = "1.8.43";
 const SHARED_RELEASE = "1.8.40";
 const PRACTICE_RELEASE = "1.8.47";
 const PLANNER_RELEASE = "1.8.49";
 const FOUNDATION_RELEASE = "1.8.45";
-const CACHE_NAME = "jiritsu-navi-github-v65";
+const CACHE_NAME = "jiritsu-navi-github-v66";
 const APP_ENTRY = new URL("./index.html", self.location.href);
 const PATCH_RELEASE_DIR = `./releases/${RELEASE}/`;
 const SAVE_RELEASE_DIR = "./releases/1.8.12/";
 const RELEASE_DIR = `./releases/${RELEASE}/`;
 const APP_PATCH = new URL(`${PATCH_RELEASE_DIR}worksheet-enhancement.js`, self.location.href);
 const APP_LOCATION = new URL(`${SAVE_RELEASE_DIR}save-location.js`, self.location.href);
-const APP_CONSULT = new URL(`${RELEASE_DIR}consultation.js`, self.location.href);
+const APP_CONSULT = new URL(`./releases/${CONSULTATION_RELEASE}/consultation.js`, self.location.href);
 const APP_UDL = new URL(`${RELEASE_DIR}udl-support.js`, self.location.href);
 const APP_UNITS = new URL(`${RELEASE_DIR}self-activity-units.js`, self.location.href);
 const APP_LANGUAGE = new URL(`${RELEASE_DIR}worksheet-reading-support.js`, self.location.href);
@@ -38,7 +39,7 @@ async function worksheetResponse(response) {
   const scriptSources = [
     ["worksheet-enhancement.js", `${PATCH_RELEASE_DIR}worksheet-enhancement.js`],
     ["save-location.js", `${SAVE_RELEASE_DIR}save-location.js`],
-    ["consultation.js", `${RELEASE_DIR}consultation.js`],
+    ["consultation.js", `./releases/${CONSULTATION_RELEASE}/consultation.js`],
     ["udl-support.js", `${RELEASE_DIR}udl-support.js`],
     ["self-activity-units.js", `${RELEASE_DIR}self-activity-units.js`],
     ["worksheet-reading-support.js", `${RELEASE_DIR}worksheet-reading-support.js`],
