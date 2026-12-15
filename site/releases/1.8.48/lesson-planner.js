@@ -114,7 +114,21 @@
   }
   function shortVisual(value, fallback) {
     var text = String(value || fallback || "").replace(/^【[^】]+】\s*/, "").replace(/\s+/g, " ").trim();
-    return text.length > 18 ? text.slice(0, 17) + "…" : (text || fallback || "一つ試す");
+    text = text.split(/[。！？、；：]/)[0].trim();
+    if (text.length > 12) {
+      if (/ボール/.test(text)) return "ボールで試す";
+      if (/合図/.test(text)) return "合図を見る";
+      if (/見本|手本/.test(text)) return "見本を見る";
+      if (/板書|写す|書字|筆写/.test(text)) return "書く量を調整";
+      if (/口頭|話す|言葉/.test(text)) return "ことばで伝える";
+      if (/図|イラスト|写真/.test(text)) return "図で確かめる";
+      if (/カード/.test(text)) return "カードを見る";
+      if (/順番|手順|流れ/.test(text)) return "順番を確かめる";
+      if (/休憩/.test(text)) return "休憩を選ぶ";
+      if (/選ぶ|選択/.test(text)) return "方法を選ぶ";
+      return fallback || "一つ試す";
+    }
+    return text || fallback || "一つ試す";
   }
   function visualKind(card) {
     if (!card) return "general";
@@ -151,7 +165,7 @@
     var focus, activity, teacher, stuck, review, visualLead;
     var taskCue = shortVisual(lessons[Math.min(index, lessons.length - 1)], "手順を確かめる");
     var supportCue = shortVisual(helps[Math.min(index, helps.length - 1)], "ヒントを使う");
-    var cardWords = String(card.words || "").trim();
+    var cardWords = String(card.words || "").trim().replace(/^[「『"'“”]+/, "").replace(/[」』"'“”]+$/, "");
     if (index === 0) {
       focus = "今の様子と、本人が選びたい方法を確かめる";
       activity = checks[0] + "。できていること・好きなことから始める。";
@@ -207,7 +221,7 @@
     var situationCue = plan.situation ? "支援場面：" + plan.situation : "";
     var choice = plan.preference ? "本人の希望を計画に反映：" + plan.preference : "本人が方法・量・参加の仕方を選べるようにする。";
     teacher = "始める前：" + teacher + "\n活動中：" + coach +
-      "\nできた時：「" + taskCue + "を確かめて取り組めたね。やりやすさはどうだった？」" +
+      "\n振り返り：「どの助けが使いやすかった？続けたい・変えたい・まだ分からない、から選んでいいよ。」" +
       (plan.preference ? "\n希望を確かめる：「" + plan.preference + "で進めてみよう。変えたい時は教えてね。」" : "");
     return {
       label: label,
