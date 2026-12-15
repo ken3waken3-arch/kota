@@ -4,7 +4,8 @@ const CONSULTATION_RELEASE = "1.8.42";
 const PRACTICE_RELEASE = "1.8.47";
 const PLANNER_RELEASE = "1.8.50";
 const FOUNDATION_RELEASE = "1.8.45";
-const WORKER_RELEASE = "1.8.50";
+const WORKER_RELEASE = "1.8.51";
+const DISPLAY_RELEASE = "1.8.51";
 const SCRIPT_SOURCES = [
   `/releases/${FEATURE_RELEASE}/worksheet-enhancement.js`,
   "/releases/1.8.12/save-location.js",
@@ -41,6 +42,7 @@ export async function onRequest(context) {
     },
   };
   const rewritten = new HTMLRewriter()
+    .on(".topflag", { element(element) { element.setInnerContent(`アプリ v${DISPLAY_RELEASE} · 端末内保存`); } })
     .on("head", { element(element) { element.append(VERSIONED_WORKER_SCRIPT, { html: true }); } })
     .on('script[src*="worksheet-enhancement.js"]', removeOldEnhancements)
     .on('script[src*="save-location.js"]', removeOldEnhancements)
