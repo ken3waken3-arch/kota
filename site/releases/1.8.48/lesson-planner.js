@@ -41,6 +41,7 @@
     style.id = "planmap-styles";
     style.textContent =
       ".pm-panel{margin:0 0 16px}.pm-panel .pm-help{font-size:13px;color:#536a6d;line-height:1.65}.pm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.pm-grid .pm-wide{grid-column:1/-1}.pm-field label{display:block;font-size:13px;font-weight:800;margin-bottom:6px}.pm-field textarea,.pm-field input,.pm-field select{width:100%;border:1px solid #cadcd4;border-radius:10px;background:#fff;padding:10px 12px;color:#142c35;font:inherit}.pm-field textarea{min-height:70px;resize:vertical}.pm-plan{margin-top:16px;border:1px solid #d5e4de;border-radius:14px;padding:16px;background:#fff}.pm-plan-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.pm-plan-head h3{margin:0;font-size:17px}.pm-phase{border-top:1px solid #dce5df;padding:14px 0;display:grid;grid-template-columns:minmax(150px,.7fr) 1.3fr;gap:14px}.pm-phase:first-of-type{margin-top:10px}.pm-phase h4{margin:0 0 6px;font-size:15px}.pm-phase p{margin:5px 0;font-size:13px;line-height:1.65;white-space:pre-wrap}.pm-label{font-size:11px;color:#14655f;font-weight:800}.pm-editfield{display:block;font-size:12px;font-weight:800;color:#14655f;margin:8px 0}.pm-editfield textarea{display:block;width:100%;border:1px solid #cadcd4;border-radius:8px;background:#fff;padding:8px;font:inherit;font-weight:500;color:#142c35;line-height:1.5;resize:vertical}.pm-visual{display:flex;align-items:center;gap:7px;margin:10px 0;padding:10px;background:#f1f8f5;border-radius:11px}.pm-visual-step{flex:1;text-align:center;padding:8px 4px;background:white;border:1px solid #c9ddd6;border-radius:9px;min-height:92px}.pm-visual-step b{display:grid;place-items:center;margin:0 auto 4px;width:25px;height:25px;background:#116d65;color:#fff;border-radius:50%;font-size:13px}.pm-visual-step span{font-size:12px;font-weight:800}.pm-visual-arrow{color:#438177;font-weight:900}.pm-icon{display:block;width:48px;height:38px;margin:0 auto 4px;stroke:#173c3c;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}.pm-icon text{stroke:none;fill:#173c3c;font:700 12px sans-serif}.pm-icon .accent{fill:#cce8df}.pm-cue{border-left:4px solid #d98a4d;background:#fff8ee;padding:10px 12px;border-radius:0 9px 9px 0}.pm-art{display:flex;align-items:center;gap:10px}.pm-art img{width:76px;height:70px;object-fit:contain;border-radius:8px;background:#fbfdfb}.pm-saved{display:grid;gap:8px;margin-top:12px}.pm-saved-item{border:1px solid #dce5df;border-radius:10px;padding:10px 12px;background:#fbfdfb}.pm-saved-item p{margin:4px 0;color:#60717a;font-size:12px}.pm-note{font-size:12px;color:#60717a}.pm-print-only{display:none}@media(max-width:700px){.pm-grid,.pm-phase{grid-template-columns:1fr}.pm-panel{padding:16px}.pm-phase{gap:7px}.pm-visual{gap:4px}.pm-visual-step{min-height:82px;padding:6px 2px}.pm-visual-step span{font-size:11px}}";
+    style.textContent += ".pm-poster-edit{margin:8px 0;font-size:12px;color:#365b59}.pm-poster-edit[hidden]{display:none!important}.pm-poster-edit summary{cursor:pointer;font-weight:700}.pm-poster-edit label{display:block;margin:6px 0}.pm-poster-edit input{width:100%;padding:7px;border:1px solid #cadcd4;border-radius:8px;font:inherit}";
     document.head.appendChild(style);
   }
   function ensurePanel() {
@@ -66,6 +67,8 @@
       '<div class="pm-field"><label for="pm-preference">本人が選びたいこと・希望（任意）</label><textarea id="pm-preference" placeholder="例：一人で試す前に、先生と一度見本を見たい"></textarea></div>' +
       '<div class="pm-field pm-wide"><label for="pm-calendar">年間の区切り名（年間計画の時だけ・任意）</label><input id="pm-calendar" value="1期, 2期, 3期, 4期" aria-describedby="pm-calendar-help"><small id="pm-calendar-help" class="pm-note">学校の学期名に合わせて書き換えられます。</small></div>' +
       '</div>' +
+      '<details id="pm-annual-options" class="pm-poster-edit" hidden></details>' +
+      '<p class="pm-note"><label><input type="checkbox" id="pm-ruby" checked> 掲示の主な言葉にふりがなを付ける</label></p>' +
       '<div class="actionrow"><button type="button" class="button-primary" data-pm="generate">計画のたたき台を作る</button><button type="button" class="button-light" data-pm="export-all">計画をJSON保存</button><button type="button" class="button-light" data-pm="import">JSONを読み込む</button><input class="hide" type="file" id="pm-import-file" accept="application/json,.json"></div>' +
       '<p class="pm-note">計画・保存データはこの端末内です。JSONを保存すれば別の端末へ移せます。学校の教育課程と本人の希望に合わせて確認してから使ってください。</p>' +
       '<div id="pm-preview"></div><div class="space-top"><h3 class="section-title">保存した計画</h3><div id="pm-saved" class="pm-saved"></div></div>';
@@ -74,19 +77,30 @@
     renderSaved();
     panel.addEventListener("change", function (event) {
       if (event.target && event.target.id === "pm-card") updateGoal();
+      if (event.target && event.target.id === "pm-scope") showAnnualOptions();
     });
     panel.addEventListener("input", function (event) {
       var field = event.target && event.target.getAttribute("data-pm-field");
       var index = event.target && Number(event.target.getAttribute("data-pm-index"));
-      if (!field || !window.pmCurrentPlan || !window.pmCurrentPlan.phases[index]) return;
-      window.pmCurrentPlan.phases[index][field] = event.target.value;
-      if (field === "activity") {
-        var phase = window.pmCurrentPlan.phases[index];
-        phase.visual[2] = shortVisual(event.target.value, phase.visual[2]);
+      var visualIndex = event.target && event.target.getAttribute("data-pm-visual-index");
+      if (!window.pmCurrentPlan || !window.pmCurrentPlan.phases[index]) return;
+      var phase = window.pmCurrentPlan.phases[index];
+      if (visualIndex !== null && visualIndex !== undefined) {
+        var step = Number(visualIndex);
+        if (step < 0 || step > 2) return;
+        phase.visual[step] = event.target.value;
         var phaseNode = event.target.closest(".pm-phase");
-        var visualStep = phaseNode && phaseNode.querySelectorAll(".pm-visual-step span")[2];
-        if (visualStep) visualStep.textContent = phase.visual[2];
+        if (phaseNode) {
+          var steps = phaseNode.querySelectorAll(".pm-visual-step");
+          if (steps[step]) {
+            var card = cardById(phase.card || window.pmCurrentPlan.card);
+            steps[step].innerHTML = pictogram(visualKind(card), phase.visual[step]) +
+              "<b>" + (step + 1) + "</b><span>" + posterText(phase.visual[step], window.pmCurrentPlan.ruby) + "</span>";
+          }
+        }
+        return;
       }
+      if (field) phase[field] = event.target.value;
     });
     panel.addEventListener("click", function (event) {
       var button = event.target.closest("[data-pm]");
@@ -109,44 +123,44 @@
     var goal = $("pm-goal");
     if (card && goal) goal.value = card.goal || "";
   }
+  function showAnnualOptions() {
+    var host = $("pm-annual-options");
+    host.hidden = $("pm-scope").value !== "annual";
+    if (host.hidden || host.getAttribute("data-ready")) return;
+    host.innerHTML = '<summary>期ごとに別の支援テーマを選ぶ（任意）</summary>' +
+      '<p class="pm-note">選ばない期は、最初の支援テーマを使います。</p>' +
+      [1, 2, 3].map(function (index) {
+        return '<label>' + (index + 1) + '期のテーマ <select id="pm-annual-card-' + index +
+          '"><option value="">最初のテーマと同じ</option>' + cardOptions("") + '</select></label>';
+      }).join("");
+    host.setAttribute("data-ready", "1");
+  }
   function listValues(value, fallback) {
     return Array.isArray(value) && value.length ? value : fallback;
   }
-  function shortVisual(value, fallback) {
-    var text = String(value || fallback || "").replace(/^【[^】]+】\s*/, "").replace(/\s+/g, " ").trim();
-    text = text.split(/[。！？、；：]/)[0].trim();
-    if (text.length > 12) {
-      if (/ボール/.test(text)) return "ボールで試す";
-      if (/合図/.test(text)) return "合図を見る";
-      if (/見本|手本/.test(text)) return "見本を見る";
-      if (/板書|写す|書字|筆写/.test(text)) return "書く量を調整";
-      if (/口頭|話す|言葉/.test(text)) return "ことばで伝える";
-      if (/図|イラスト|写真/.test(text)) return "図で確かめる";
-      if (/カード/.test(text)) return "カードを見る";
-      if (/順番|手順|流れ/.test(text)) return "順番を確かめる";
-      if (/休憩/.test(text)) return "休憩を選ぶ";
-      if (/選ぶ|選択/.test(text)) return "方法を選ぶ";
-      return fallback || "一つ試す";
-    }
-    return text || fallback || "一つ試す";
-  }
   function visualKind(card) {
     if (!card) return "general";
-    var parts = [card.title, card.category, card.subject, card.goal, card.lesson, card.helps, card.checks, card.words];
-    var text = parts.map(function (part) {
-      return Array.isArray(part) ? part.join(" ") : String(part || "");
-    }).join(" ");
-    if (/体育|運動|球技|ボール|陸上|走る|投げる|跳ぶ|身体|からだ|体の動き|協調運動/i.test(text)) return "pe";
-    if (/英語|アルファベット|英単語|スペル|発音|フォニックス/i.test(text)) return "english";
-    if (/算数|数学|計算|足し算|たし算|引き算|ひき算|数字|数の|文章題|図形|位取り|分数/i.test(text)) return "math";
-    if (/国語|漢字|読み|書き|音読|作文|語彙|文章理解/i.test(text)) return "reading";
+    var text = [card.title, card.category, card.subject, card.area].join(" ");
+    if (/体育|運動|球技|ボール|陸上|投球|跳び箱|ダンス|身体|体の動き|協調運動/i.test(text)) return "pe";
+    if (/英語|英文|英単語|アルファベット|スペル|フォニックス/i.test(text)) return "english";
+    if (/算数|数学|計算|足し算|たし算|引き算|ひき算|かけ算|数字|数の|文章題|図形|位取り|分数/i.test(text)) return "math";
+    if (/国語|漢字|ひらがな|音読|作文|語彙|文章|書字|書く作業|板書/i.test(text)) return "reading";
     if (/会話|コミュニケーション|友人|人間関係|相談|援助要請|断り|お願い|気持ちを伝|SST/i.test(text)) return "talk";
     if (/整理|片付|置き場所|準備|持ち物|予定|順番|手順/i.test(text)) return "organize";
     if (/工作|はさみ|のり|折り紙|手先|巧緻|作業/i.test(text)) return "craft";
     return "general";
   }
-  function pictogram(kind) {
+  function pictogram(kind, label) {
     var common = 'class="pm-icon" viewBox="0 0 64 48" aria-hidden="true" focusable="false"';
+    if (/転がす|ボールを送る/.test(label || "")) return '<svg ' + common + '><circle class="accent" cx="34" cy="32" r="9"/><path d="M5 42h54M7 30h13M11 24h13M44 20h12m-5-5 5 5-5 5"/></svg>';
+    if (/受け止める|球を受ける/.test(label || "")) return '<svg ' + common + '><circle class="accent" cx="32" cy="13" r="8"/><path d="M8 38l10-12 9 6M56 38L46 26l-9 6M17 39q15 7 30 0"/></svg>';
+    if (/並べる/.test(label || "")) return '<svg ' + common + '><rect class="accent" x="4" y="15" width="16" height="20" rx="3"/><rect class="accent" x="24" y="15" width="16" height="20" rx="3"/><rect class="accent" x="44" y="15" width="16" height="20" rx="3"/><path d="M8 9h46m-5-5 5 5-5 5"/></svg>';
+    if (/書く|一字試す|形を比べる/.test(label || "")) return '<svg ' + common + '><path class="accent" d="M5 9h33v33H5z"/><path d="M9 25h25M21 13v25M38 31 53 9l6 4-15 22-8 4z"/></svg>';
+    if (/休む|休憩/.test(label || "")) return '<svg ' + common + '><circle class="accent" cx="32" cy="24" r="19"/><path d="M26 15v18M38 15v18" stroke-width="4"/></svg>';
+    if (/選ぶ|決める|調整/.test(label || "")) return '<svg ' + common + '><rect class="accent" x="6" y="9" width="20" height="30" rx="4"/><rect x="38" y="9" width="20" height="30" rx="4"/><path d="M10 24l5 5 8-12M43 24h10"/></svg>';
+    if (/見る|見本|場面/.test(label || "")) return '<svg ' + common + '><path class="accent" d="M4 24Q17 7 32 7t28 17Q47 41 32 41T4 24z"/><circle cx="32" cy="24" r="8"/><circle class="accent" cx="32" cy="24" r="3"/></svg>';
+    if (/聞く|音を/.test(label || "")) return '<svg ' + common + '><path class="accent" d="M25 39c0-7 8-8 8-16 0-5-4-8-8-8-6 0-10 5-10 11M22 28c0-8 9-12 9-5 0 4-5 5-5 10"/><path d="M40 14q10 9 0 18M47 8q17 15 0 30"/></svg>';
+    if (/伝える|確認する|確かめる/.test(label || "") && /希望|気づき|声|言葉/.test(label || "")) return '<svg ' + common + '><path class="accent" d="M9 7h46a5 5 0 0 1 5 5v19a5 5 0 0 1-5 5H29l-9 7v-7H9a5 5 0 0 1-5-5V12a5 5 0 0 1 5-5z"/><path d="M15 17h34M15 24h24"/></svg>';
     if (kind === "pe") return '<svg ' + common + '><path class="accent" d="M43 28a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/><circle cx="21" cy="9" r="5"/><path d="M20 15l-3 13 10 6M18 20l-9 7M22 19l10 3 5-5M27 34l-7 10M30 35l8 8M37 19l5 4M42 23l-4 3"/></svg>';
     if (kind === "math") return '<svg ' + common + '><rect class="accent" x="5" y="8" width="15" height="30" rx="3"/><rect class="accent" x="24" y="8" width="15" height="30" rx="3"/><rect class="accent" x="43" y="8" width="15" height="30" rx="3"/><text x="10" y="28">1</text><text x="29" y="28">2</text><text x="48" y="28">3</text><path d="M8 42h48"/></svg>';
     if (kind === "reading") return '<svg ' + common + '><path class="accent" d="M5 9q13-4 27 4v28Q18 32 5 37z"/><path class="accent" d="M59 9q-13-4-27 4v28q14-9 27-4z"/><path d="M32 13v28M10 17q8-2 15 2M10 23q8-2 15 2M39 19q8-4 15-2M39 25q8-4 15-2"/></svg>';
@@ -156,83 +170,183 @@
     if (kind === "craft") return '<svg ' + common + '><path class="accent" d="M9 8h31v32H9z"/><path d="M15 15h19M15 21h15M15 27h17M43 11l13 25M55 10L42 36M39 34l8 5"/></svg>';
     return '<svg ' + common + '><rect class="accent" x="6" y="7" width="52" height="35" rx="4"/><path d="M15 17h8M15 25h15M15 33h19M43 17h7M43 25h7M43 33h7"/></svg>';
   }
+  function promptSet(card, kind) {
+    var title = String(card.title || "");
+    var p = {
+      start: "「今日は、やりやすい方法を一緒に探そう。見本を見る・一緒にする・あとで試す、どれからにする？」",
+      model: "「まず見本を一つ見よう。どこから始めるか、指で示してもいいよ。」",
+      during: "「一つずつ進めよう。止まったら、ヒント・休憩・別の方法から選べるよ。」",
+      stuck: "「今すぐ答えなくて大丈夫。見本をもう一度見る？一緒にする？」"
+    };
+    if (kind === "pe") {
+      if (/ボール|球/.test(title)) {
+        p.start = "「今日はボールを使うよ。まず見本を見る？ゆっくり転がす？見ているだけでもいいよ。」";
+        p.model = "「ここからボールが来るよ。来る場所を指で示してみよう。距離は一緒に決めよう。」";
+        p.during = "「柔らかい球で一回だけ試そう。距離や速さを変えたくなったら教えてね。」";
+        p.stuck = "「怖い時は止めよう。球を変える・距離を選ぶ・見本を見る、どれがよさそう？」";
+      } else if (/シャトル|ラケット/.test(title)) {
+        p.start = "「今日は道具とシャトルの動きを見よう。見本を見る・一緒に試す・見学する、どれにする？」";
+        p.model = "「まず止まった道具で向きを確かめよう。次の動きは一つずつ示すね。」";
+        p.during = "「ゆっくり一回試そう。距離や道具を変えたい時は教えてね。」";
+        p.stuck = "「いったん止めよう。道具を変える？見本を近くで見る？」";
+      } else {
+        p.start = "「今日は動きを一つずつ確かめるよ。見本を見る・一緒に動く・見学する、どれからにする？」";
+        p.model = "「まず合図を見よう。動きは一つだけ示すね。安全な間隔も一緒に確かめよう。」";
+        p.during = "「合図を確かめて一つだけ試そう。休憩や別の参加方法も選べるよ。」";
+        p.stuck = "「いったん止まろう。動きを小さくする？見本を近くで見る？」";
+      }
+    } else if (kind === "english") {
+      if (/疑問/.test(title)) {
+        p.start = "「質問の文をカードで作ろう。まず見本を見てから並べる？」";
+        p.model = "「Do you play tennis? なら、Do、you、play の順だよ。一緒にカードを置こう。」";
+        p.during = "「最初のカードを見よう。次にだれのことか、指で追ってみよう。」";
+        p.stuck = "「見本と同じ最初の一枚を探そう。一緒に選ぶ？」";
+      } else if (/語順|英文|英作文|動詞/.test(title)) {
+        p.start = "「英語のカードを並べて、だれが何をするか見てみよう。まず見本を見る？」";
+        p.model = "「たとえば I play tennis. なら、I がだれ、play が動きだよ。カードを一緒に並べよう。」";
+        p.during = "「まず『だれが』を選ぼう。次に『どうする』。声に出す・指で追う、どちらでもいいよ。」";
+        p.stuck = "「最初のカードだけ一緒に選ぼう。見本を横に置くね。」";
+      } else {
+        p.start = "「今日は英語の音と文字を一つ確かめよう。音を聞く・文字を見る、どちらからにする？」";
+        p.model = "「音を一回聞いて、合う文字を一緒に探そう。何回聞いてもいいよ。」";
+        p.during = "「一語だけ試そう。聞く・指す・書くから選べるよ。」";
+        p.stuck = "「音をもう一度聞く？意味の絵を見る？一緒に選ぼう。」";
+      }
+    } else if (kind === "math") {
+      if (/文章題/.test(title)) {
+        p.start = "「何が分かっていて、何を求めるか、一緒に線で分けよう。図にしてもいいよ。」";
+        p.model = "「分かっている数を図に置こう。聞かれている所はどこかな？」";
+      } else if (/図形|角|円|立体/.test(title)) {
+        p.start = "「図を見て、分かっている所を一つ指そう。実物や色を使ってもいいよ。」";
+        p.model = "「見本の同じ所を一緒に確かめよう。線や面を指で追ってみよう。」";
+      } else {
+        p.start = "「数や式を一つずつ確かめよう。物を動かす・図を見る、どちらからにする？」";
+        p.model = "「まず数を置こう。動かした所を指で示して、一緒に確かめよう。」";
+      }
+      p.during = "「途中の一つだけ見よう。図・具体物・式のどれを使う？」";
+      p.stuck = "「分かっている所まで戻ろう。図にする？一緒に一つ動かす？」";
+    } else if (kind === "reading") {
+      if (/書く作業|板書|書字の負担/.test(title)) {
+        p.start = "「今日は全部を写さなくてもいいよ。配付資料・要点メモ・口で伝える、どれが使いやすい？」";
+        p.model = "「写す所と考える所を分けよう。大事な所に印を一つ付けてみよう。」";
+        p.during = "「まず要点を一つ選ぼう。書く量を変えたい時は教えてね。」";
+        p.stuck = "「書く手を休めよう。先生が示す所を見る？口で教えてくれる？」";
+      } else if (/漢字|ひらがな|書字|書く/.test(title)) {
+        p.start = "「今日は一つの言葉を、読み・形・使い方から確かめよう。見本を置いてもいいよ。」";
+        p.model = "「見本の始まりと終わりを一緒に見よう。部品を指で選んでもいいよ。」";
+        p.during = "「一つだけ試そう。書く・指す・口で伝える、やりやすい方法はどれ？」";
+        p.stuck = "「見本を近くに置こう。書く量を減らす？部品から一緒に見る？」";
+      } else {
+        p.start = "「文を一つ読んで、何が書いてあるか一緒に確かめよう。読み上げも選べるよ。」";
+        p.model = "「大事な言葉を一つ見つけよう。指で示してもいいよ。」";
+        p.during = "「この文のどこを手掛かりにした？線を引く・指す、どちらでもいいよ。」";
+        p.stuck = "「一文に戻ろう。先生が読む？一緒に読む？」";
+      }
+    } else if (kind === "talk") {
+      p.start = "「場面を一緒に確かめよう。話す・カードを指す・あとで伝える、どれがいい？」";
+      p.model = "「『確認してもいいですか』という言い方があるよ。使いたい言葉を一つ選ぼう。」";
+      p.during = "「分からない時は確認していいよ。言葉でもカードでも伝えられるよ。」";
+      p.stuck = "「今は話さなくて大丈夫。カードを選ぶか、あとで相談しよう。」";
+    }
+    return p;
+  }
+  function visualSteps(kind, index, card, scope) {
+    if (index === 0) return ["場面を見る", "方法を選ぶ", "希望を伝える"];
+    if (index >= 4) return ["試した方法", "使いやすさ", "次を決める"];
+    if (index === 3 && scope === "annual") return ["授業で試す", "使いやすさ", "次を決める"];
+    if (index === 3) return ["困った所", "方法を選ぶ", "一つ試す"];
+    if (kind === "pe") return /転が/.test(card.title || "")
+      ? ["合図を見る", "ボールを転がす", "受け止める"] : /ボール|球|シャトル|ラケット/.test(card.title || "")
+      ? ["合図を見る", "ゆっくり試す", "距離を調整"]
+      : ["見本を見る", "一つ動く", "安全を確かめる"];
+    if (kind === "english") return /語順|英文|英作文|疑問|動詞/.test(card.title || "")
+      ? ["語のカードを見る", "順に並べる", "声・指で確認"]
+      : ["音を聞く", "文字を選ぶ", "一緒に確認"];
+    if (kind === "math") {
+      if (/図形|角|円|立体/.test(card.title || "")) return ["図を見る", "線や面を選ぶ", "形を確かめる"];
+      if (/文章題/.test(card.title || "")) return ["文を読む", "数を図に置く", "問われた所"];
+      return ["図や物を見る", "一つ動かす", "式を確かめる"];
+    }
+    if (kind === "reading") {
+      if (/書く作業|板書/.test(card.title || "")) return ["資料を見る", "要点を選ぶ", "伝え方を選ぶ"];
+      return /漢字|ひらがな|書字|書く/.test(card.title || "")
+        ? ["見本を見る", "形を比べる", "一つ試す"]
+        : ["文を読む", "言葉を選ぶ", "根拠を確かめる"];
+    }
+    if (kind === "talk") return ["場面を見る", "言い方を選ぶ", "確かめる"];
+    return ["見本を見る", "一つ試す", "方法を選ぶ"];
+  }
+  function cleanLesson(value) {
+    return String(value || "").replace(/^\s*【\s*\d+(?:[〜～-]\d+)?\s*分[^】]*】\s*/, "")
+      .replace(/^[^：:。]{2,24}[：:]\s*/, "").replace(/[。．\s]+$/, "").trim();
+  }
+  function themePosterTitle(card) {
+    return {
+      pe: "体育の順番", english: "英語の学習の順番", math: "算数・数学の学習の順番",
+      reading: "ことばの学習の順番", talk: "伝え方の順番"
+    }[visualKind(card)] || "活動の順番";
+  }
   function buildPhase(card, index, scope, period, plan) {
-    var lessons = listValues(card.lesson, ["場面を確認する", "手掛かりを使って試す", "使いやすさを振り返る"]);
+    var lessons = listValues(card.lesson, ["場面を確かめる", "見本を見て試す", "使いやすさを振り返る"]).map(cleanLesson);
     var helps = listValues(card.helps, ["本人と手掛かりを一つ選ぶ"]);
-    var measures = listValues(card.measure, ["本人が使いやすい方法を選べたか", "本人の希望と負担感"]);
+    var measures = listValues(card.measure, ["本人が使いやすい方法を選べたか"]);
     var checks = listValues(card.checks, ["どの条件だと始めやすいか確かめる"]);
-    var label = scope === "annual" ? period : "第" + (index + 1) + "回";
-    var focus, activity, teacher, stuck, review, visualLead;
-    var taskCue = shortVisual(lessons[Math.min(index, lessons.length - 1)], "手順を確かめる");
-    var supportCue = shortVisual(helps[Math.min(index, helps.length - 1)], "ヒントを使う");
-    var cardWords = String(card.words || "").trim().replace(/^[「『"'“”]+/, "").replace(/[」』"'“”]+$/, "");
+    var model = lessons.find(function (s) { return /見本|モデル|提示|示す/.test(s); }) || lessons[1] || lessons[0];
+    var practice = lessons.find(function (s) { return /練習|試す|取り組/.test(s); }) || lessons[2] || model;
+    var kind = visualKind(card), words = promptSet(card, kind);
+    var focus, activity, opening, stuck = words.stuck;
     if (index === 0) {
       focus = "今の様子と、本人が選びたい方法を確かめる";
-      activity = checks[0] + "。できていること・好きなことから始める。";
-      teacher = (cardWords ? "まず先生から：「" + cardWords + "」と伝える。 " : "") + "「どんな時にやりやすい？話す・指さす・見本を見る、どれでもいいよ。」";
-      stuck = "「今すぐ答えなくて大丈夫。選べる形にするね。」";
-      visualLead = "いまを知る";
+      activity = "まず確かめる：" + checks[0] + "。できていること・好きなことから始める。";
+      opening = words.start;
     } else if (index === 1) {
       focus = "見本と手掛かりを使って、やり方を知る";
-      activity = lessons[0] + "。必要な絵・実物・短い手順を先に用意する。";
-      teacher = "「まず見本を見よう。" + supportCue + "を使って、最初の一つを一緒にやってみる？」";
-      stuck = "「見本をもう一度見る？一緒にやる？別の方法にする？」";
-      visualLead = "見て確かめる";
+      activity = "見本を使う：" + model + "。本人が選んだ方法で一つ確かめる。";
+      opening = words.model;
     } else if (index === 2) {
       focus = "手掛かりを残して、本人が選んだ方法で練習する";
-      activity = lessons[Math.min(1, lessons.length - 1)] + "。課題量や速さを調整し、途中で休憩・変更を選べるようにする。";
-      teacher = "「" + taskCue + "を一つ試そう。見本あり・ヒントあり・自分で、どれで始める？」";
-      stuck = "「止まっても大丈夫。ヒントを出すか、少し休むか、いっしょに決めよう。」";
-      visualLead = "一つ試す";
+      activity = "短く試す：" + practice + "。量や速さを調整し、途中で休憩・変更を選べるようにする。";
+      opening = words.during;
     } else if (index === 3 && scope === "annual") {
-      focus = "本人が選んだ実際の授業・活動で使ってみる";
-      activity = lessons[Math.min(2, lessons.length - 1)] + "。担任や関係する先生と、同じ手掛かりを使えるよう相談する。";
-      teacher = "「この方法を教室でも使ってみる？見やすさやタイミングを変えたい時は教えてね。」";
-      stuck = "「この場面では、どの合図があると分かりやすい？」";
-      visualLead = "教室で使う";
+      focus = "実際の授業で使い、次の支援を相談する";
+      activity = "本人が選んだ授業で試す。使った手掛かりと負担を確認し、関係する先生と次の調整を相談する。";
+      opening = "「授業でもこの方法を使ってみる？合わなければ一緒に変えよう。」";
     } else if (index === 3) {
-      focus = "やりにくい所を調整して、練習方法を選び直す";
-      activity = helps[Math.min(1, helps.length - 1)] + "。変える条件は一度に一つにする。";
-      teacher = "「少しやり方を変えてみよう。どこを変えるとよさそう？」";
-      stuck = "「難しかったことを教えてくれてありがとう。手掛かりを変えて試そう。」";
-      visualLead = "選び直す";
+      focus = "やりにくい所を調整して、方法を選び直す";
+      activity = "手掛かりや課題量を一つだけ変え、前と比べて本人と確かめる。";
+      opening = "「どこを変えるとやりやすそう？見本・量・休憩から一つ選ぼう。」";
     } else if (index === 4) {
       focus = "別の場面でも、必要な手掛かりを使えるか確かめる";
-      activity = "実際の場面に近い短い活動で試す。別の役割・見学・パスも選べるようにする。";
-      teacher = "「似た場面で使うなら、どのカードや道具を持っておく？」";
+      activity = "本人が選んだ似た場面で短く試す。見学や別の役割も選べるようにする。";
+      opening = "「似た場面で使うなら、どのカードや道具を持っておく？」";
       stuck = "「今は見ている・一緒にする・あとで試す、も選べるよ。」";
-      visualLead = "場面を広げる";
     } else {
       focus = "使いやすかった方法と、次に必要な助けを整理する";
       activity = "本人の希望、観察した事実、負担感を分けて振り返り、次の目標を相談する。";
-      teacher = "「役に立った助けはどれ？続けたいものや、変えてほしいことはある？」";
+      opening = "「役に立った助けはどれ？続けたいものや、変えてほしいことはある？」";
       stuck = "「言葉にしにくければ、カードを指して教えてね。」";
-      visualLead = "次を決める";
     }
-    var kind = visualKind(card);
-    var coach = kind === "pe"
-      ? "「合図を確かめて、一つだけ試そう。見学や休憩も選べるよ。」"
-      : kind === "talk"
-        ? "「答えを当てる課題ではないよ。ことば・カード・あとで話す、から選べるよ。」"
-        : kind === "reading" || kind === "english" || kind === "math"
-          ? "「まず一つだけ見よう。見本・読み上げ・ヒント・いっしょにする、どれを使う？」"
-          : "「一度に一つずつ進めよう。止まったら見本・ヒント・休憩から選べるよ。」";
-    var strengthCue = plan.strength ? "得意なこと・好きなこと（" + plan.strength + "）を、活動への入り口に使う。" : "";
-    var situationCue = plan.situation ? "支援場面：" + plan.situation : "";
-    var choice = plan.preference ? "本人の希望を計画に反映：" + plan.preference : "本人が方法・量・参加の仕方を選べるようにする。";
-    teacher = "始める前：" + teacher + "\n活動中：" + coach +
-      "\n振り返り：「どの助けが使いやすかった？続けたい・変えたい・まだ分からない、から選んでいいよ。」" +
-      (plan.preference ? "\n希望を確かめる：「" + plan.preference + "で進めてみよう。変えたい時は教えてね。」" : "");
+    if (scope === "annual" && card.id !== plan.card) {
+      focus = card.goal || "選んだテーマの目標を本人と確かめる";
+      activity = "この期の場面を確かめる：" + checks[0] + "。見本を示す：" + model +
+        "。本人が選んだ方法で短く試し、次の期に必要な助けを相談する。";
+      opening = words.start;
+      stuck = words.stuck;
+    }
+    var support = helps[Math.min(index, helps.length - 1)];
+    if (plan.strength) support += "。得意なこと・好きなこと（" + plan.strength + "）を入り口に使う。";
+    if (plan.situation) activity += " 支援場面：" + plan.situation;
+    var teacher = "始める前：" + opening +
+      "\n活動中：" + (index === 0 ? "「どんな時にやりやすい？話す・指さす、どちらでもいいよ。」" : words.during) +
+      "\n振り返り：「どの助けが使いやすかった？続けたい・変えたい・まだ分からない、から選んでいいよ。」";
+    if (plan.preference) teacher += "\n希望の確認：本人の希望「" + plan.preference + "」を確かめ、変えたい時も伝えられるようにする。";
     return {
-      label: label,
-      focus: focus,
-      activity: [activity, situationCue].filter(Boolean).join(" "),
-      support: [helps[Math.min(index, helps.length - 1)], strengthCue].filter(Boolean).join(" "),
-      teacher: teacher,
-      ifHard: stuck,
+      label: scope === "annual" ? period : "第" + (index + 1) + "回",
+      card: card.id, cardTitle: card.title, posterTitle: themePosterTitle(card),
+      focus: focus, activity: activity, support: support, teacher: teacher, ifHard: stuck,
       review: measures[Math.min(index, measures.length - 1)] + "。本人の言葉・負担感・教師の観察は分けて記録する。",
-      visual: [visualLead, supportCue, taskCue],
-      choice: choice
+      visual: visualSteps(kind, index, card, scope),
+      choice: plan.preference ? "本人の希望を計画に反映：" + plan.preference : "本人が方法・量・参加の仕方を選べるようにする。"
     };
   }
   function generate() {
@@ -244,6 +358,8 @@
       created: new Date().toLocaleDateString("ja-JP"),
       scope: scope,
       title: $("pm-title").value.trim() || card.title,
+      posterTitle: $("pm-title").value.trim() || themePosterTitle(card),
+      ruby: $("pm-ruby").checked,
       card: card.id,
       cardTitle: card.title,
       grade: $("pm-grade").value,
@@ -255,23 +371,49 @@
       phases: []
     };
     var labels = scope === "annual"
-      ? $("pm-calendar").value.split(",").map(function (item) { return item.trim(); }).filter(Boolean).slice(0, 4)
+      ? $("pm-calendar").value.split(/[,、，]/).map(function (item) { return item.trim(); }).filter(Boolean).slice(0, 4)
       : [];
     if (scope === "annual") {
       while (labels.length < 4) labels.push((labels.length + 1) + "期");
     }
     var count = scope === "annual" ? 4 : 6;
-    for (var i = 0; i < count; i++) plan.phases.push(buildPhase(card, i, scope, labels[i], plan));
+    for (var i = 0; i < count; i++) {
+      var other = scope === "annual" && i > 0 ? $("pm-annual-card-" + i) : null;
+      var phaseCard = other && other.value ? cardById(other.value) || card : card;
+      plan.phases.push(buildPhase(phaseCard, i, scope, labels[i], plan));
+    }
     window.pmCurrentPlan = plan;
     renderPlan(plan, card, true);
     $("pm-preview").scrollIntoView({ behavior: "smooth", block: "start" });
   }
-  function visualMarkup(phase, card) {
+  var posterReadings = {
+    "体育":"たいいく","英語":"えいご","算数":"さんすう","数学":"すうがく","活動":"かつどう","学習":"がくしゅう",
+    "順番":"じゅんばん","場面":"ばめん","方法":"ほうほう","希望":"きぼう","見本":"みほん","一緒":"いっしょ",
+    "見る":"みる","選ぶ":"えらぶ","伝える":"つたえる","試す":"ためす","一つ":"ひとつ","確かめる":"たしかめる",
+    "合図":"あいず","距離":"きょり","安全":"あんぜん","図":"ず","物":"もの","式":"しき","文":"ぶん",
+    "言葉":"ことば","文字":"もじ","音":"おと","声":"こえ","指":"ゆび","形":"かたち","比べる":"くらべる",
+    "要点":"ようてん","資料":"しりょう","授業":"じゅぎょう","次":"つぎ","困った":"こまった","休憩":"きゅうけい",
+    "線":"せん","面":"めん","使う":"つかう","戻す":"もどす","動く":"うごく","動かす":"うごかす","確認":"かくにん"
+  };
+  var readingPattern = new RegExp(Object.keys(posterReadings).sort(function (a, b) { return b.length - a.length; }).join("|"), "g");
+  function posterText(value, withRuby) {
+    var text = String(value || "");
+    if (!withRuby) return esc(text);
+    var out = "", last = 0, match;
+    readingPattern.lastIndex = 0;
+    while ((match = readingPattern.exec(text))) {
+      out += esc(text.slice(last, match.index)) + "<ruby>" + esc(match[0]) +
+        "<rt>" + esc(posterReadings[match[0]]) + "</rt></ruby>";
+      last = match.index + match[0].length;
+    }
+    return out + esc(text.slice(last));
+  }
+  function visualMarkup(phase, card, withRuby) {
     return '<div class="pm-visual" aria-label="掲示用の順番">' +
       phase.visual.map(function (item, index) {
         return (index ? '<span class="pm-visual-arrow" aria-hidden="true">→</span>' : "") +
-          '<span class="pm-visual-step">' + pictogram(visualKind(card)) +
-          '<b>' + (index + 1) + '</b><span>' + esc(item) + '</span></span>';
+          '<span class="pm-visual-step">' + pictogram(visualKind(card), item) +
+          '<b>' + (index + 1) + '</b><span>' + posterText(item, withRuby) + '</span></span>';
       }).join("") + "</div>";
   }
   function artMarkup(card) {
@@ -283,6 +425,13 @@
   function phaseField(label, name, value, index, rows) {
     return '<label class="pm-editfield">' + esc(label) + '<textarea rows="' + rows + '" data-pm-field="' + esc(name) + '" data-pm-index="' + index + '">' + esc(value) + "</textarea></label>";
   }
+  function posterEditor(phase, index) {
+    return '<details class="pm-poster-edit"><summary>掲示のことばを直す</summary>' +
+      phase.visual.map(function (label, step) {
+        return '<label>' + (step + 1) + '番目 <input maxlength="24" data-pm-index="' + index +
+          '" data-pm-visual-index="' + step + '" value="' + esc(label) + '"></label>';
+      }).join("") + '</details>';
+  }
   function renderPlan(plan, card, editable) {
     var host = $("pm-preview");
     if (!host || !plan) return;
@@ -293,12 +442,15 @@
       (plan.strength ? '<p><b>強み・好きなこと：</b>' + esc(plan.strength) + '</p>' : "") +
       (plan.preference ? '<p><b>本人の希望：</b>' + esc(plan.preference) + '</p>' : "") + '</div>' +
       plan.phases.map(function (phase, index) {
+        var phaseCard = cardById(phase.card) || card || cardById(plan.card);
         return '<section class="pm-phase"><div><span class="pm-label">' + esc(phase.label) + '</span>' +
+          (plan.scope === "annual" && phase.cardTitle ? '<p class="pm-note">テーマ：' + esc(phase.cardTitle) + '</p>' : "") +
           (editable ? phaseField("この回のねらい", "focus", phase.focus, index, 2) : '<h4>' + esc(phase.focus) + '</h4>') +
           (editable ? phaseField("活動", "activity", phase.activity, index, 3) : '<p><b>活動：</b>' + esc(phase.activity) + '</p>') +
           '<p><b>手掛かり：</b>' + esc(phase.support) + '</p>' +
           '<p><b>振り返る：</b>' + esc(phase.review) + '</p></div><div>' +
-          visualMarkup(phase, card) +
+          visualMarkup(phase, phaseCard, plan.ruby) +
+          (editable ? posterEditor(phase, index) : "") +
           (editable ? phaseField("先生の言葉の例", "teacher", phase.teacher, index, 3) : '<p class="pm-cue"><span class="pm-label">先生の言葉の例</span><br>' + esc(phase.teacher) + '</p>') +
           '<p class="pm-cue"><span class="pm-label">難しそうな時</span><br>' + esc(phase.ifHard) + '</p>' +
           '<p class="pm-note">' + esc(phase.choice) + '</p>' +
@@ -310,31 +462,75 @@
       (editable ? '<button type="button" class="button-primary" data-pm="save">この計画を保存</button><button type="button" class="button-light" data-pm="print-current">計画全体を印刷／PDF</button><button type="button" class="button-light" data-pm="export-current">JSON保存</button>' : "") +
       '</div></article>';
   }
+  function printSequence(phase, card, withRuby) {
+    return '<div class="pm-print-sequence">' + phase.visual.map(function (label, i) {
+      return '<div class="pm-print-step">' + pictogram(visualKind(card), label) +
+        '<b>' + (i + 1) + '</b><span>' + posterText(label, withRuby) + '</span></div>';
+    }).join("") + '</div>';
+  }
   function printPlan(plan, phaseOnly) {
     if (!plan) return;
-    var phaseIndex = Number(phaseOnly);
-    var single = Number.isInteger(phaseIndex) && phaseIndex >= 0 && phaseIndex < plan.phases.length;
-    var phases = single ? [plan.phases[phaseIndex]] : plan.phases;
+    var single = typeof phaseOnly === "number" && Number.isInteger(phaseOnly) &&
+      phaseOnly >= 0 && phaseOnly < plan.phases.length;
+    var phases = single ? [plan.phases[phaseOnly]] : plan.phases;
     var card = cardById(plan.card);
-    var artwork = "";
-    try {
-      var artworkSource = card && typeof img === "function" ? img(card) : "";
-      if (artworkSource) artwork = '<img class="artwork" src="' + esc(artworkSource) + '" alt="支援テーマのイラスト">';
-    } catch (error) {}
-    var html = '<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
-      '<title>' + esc(plan.title) + '</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:#17333a;margin:20px;line-height:1.55}h1{font-size:22px}h2{font-size:17px}p{margin:6px 0}.phase{border:1px solid #94b8ad;border-radius:12px;padding:14px;margin:12px 0;break-inside:avoid}.sequence{display:flex;gap:8px;align-items:stretch;margin:12px 0}.step{flex:1;text-align:center;border:1px solid #8fb4aa;border-radius:10px;padding:10px;font-weight:700;background:#f0f8f5}.step svg{display:block;width:58px;height:44px;margin:0 auto 5px;stroke:#173c3c;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}.step svg .accent{fill:#cce8df}.step svg text{stroke:none;fill:#173c3c;font:700 12px sans-serif}.num{display:block;background:#116d65;color:white;border-radius:50%;width:27px;height:27px;line-height:27px;margin:0 auto 5px}.talk{background:#fff7e9;border-left:4px solid #d98a4d;padding:10px;margin-top:8px;white-space:pre-wrap}.artwork{width:88px;height:78px;object-fit:contain;float:right;margin:0 0 8px 12px}.note{font-size:11px;color:#536a6d;border-top:1px solid #dce5df;padding-top:8px}button{padding:9px 14px;border:0;border-radius:8px;background:#116d65;color:white;font-size:14px}@media print{body{margin:12mm}button{display:none}.phase{break-inside:avoid}}</style><body>' +
-      '<button onclick="window.print()">印刷／PDF保存</button>' + artwork + '<h1>' + esc(plan.title) + (single ? " · " + esc(phases[0].label) : "") + '</h1>' +
-      '<p>' + esc(plan.grade) + " · テーマ：" + esc(plan.cardTitle) + " · 目標：" + esc(plan.goal) + '</p>' +
-      phases.map(function (phase) {
-        return '<section class="phase"><h2>' + esc(phase.label) + "｜" + esc(phase.focus) + '</h2><p><b>活動：</b>' + esc(phase.activity) + '</p><p><b>手掛かり：</b>' + esc(phase.support) + '</p>' +
-          '<div class="sequence">' + phase.visual.map(function (label, i) { return '<div class="step">' + pictogram(visualKind(card)) + '<span class="num">' + (i + 1) + '</span>' + esc(label) + '</div>'; }).join("") + '</div>' +
-          '<div class="talk"><b>先生の言葉の例：</b><br>' + esc(phase.teacher) + '<br><b>難しそうな時：</b><br>' + esc(phase.ifHard) + '</div>' +
-          '<p><b>振り返る：</b>' + esc(phase.review) + '</p><p class="note">本人が選べる方法・休憩を残し、観察に合わせて見直してください。</p></section>';
-      }).join("") +
-      '<p class="note">計画の下書きです。本人の希望・学校の教育課程と安全面を確かめてから使ってください。氏名・診断名・検査得点は印刷内容に含めていません。</p></body></html>';
-    var popup = window.open("", "_blank");
-    if (!popup) { say("印刷画面が開けません。ブラウザーのポップアップを許可して、もう一度押してください。"); return; }
-    popup.document.open(); popup.document.write(html); popup.document.close();
+    var previous = $("pm-print-area");
+    if (previous) previous.remove();
+    if (!$("pm-print-styles")) {
+      var style = document.createElement("style");
+      style.id = "pm-print-styles";
+      style.textContent =
+        "@media screen{#pm-print-area{display:none!important}}" +
+        "@media print{" +
+        "@page{margin:12mm}html,body{margin:0!important;padding:0!important;background:white!important;color:#17333a!important}" +
+        "body>*:not(#pm-print-area){display:none!important}" +
+        "#pm-print-area,#pm-print-area *{visibility:visible!important;box-sizing:border-box!important}" +
+        "#pm-print-area{display:block!important;font:14pt/1.5 -apple-system,BlinkMacSystemFont,'Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif!important;color:#17333a!important}" +
+        "#pm-print-area h1{font-size:22pt;margin:0 0 8mm}#pm-print-area h2{font-size:16pt;margin:0 0 3mm}" +
+        "#pm-print-area p{margin:2mm 0;white-space:pre-wrap}" +
+        "#pm-print-area .pm-print-phase{border:1px solid #829e96;padding:5mm;margin:4mm 0;break-inside:avoid}" +
+        "#pm-print-area .pm-print-sequence{display:flex!important;gap:3mm;align-items:stretch;margin:4mm 0;break-inside:avoid}" +
+        "#pm-print-area .pm-print-step{flex:1;text-align:center;border:2px solid #456d63;border-radius:3mm;padding:3mm 1mm;font-weight:700}" +
+        "#pm-print-area .pm-print-step svg{display:block;width:20mm;height:16mm;margin:0 auto 2mm;stroke:#173c3c;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}" +
+        "#pm-print-area .pm-print-step svg .accent{fill:#cce8df}#pm-print-area .pm-print-step svg text{stroke:none;fill:#173c3c;font:700 12px sans-serif}" +
+        "#pm-print-area .pm-print-step b,#pm-print-area .pm-print-step span{display:block}#pm-print-area .pm-print-step b{font-size:12pt}" +
+        "#pm-print-area .pm-poster .pm-print-step{padding:7mm 2mm;font-size:18pt}#pm-print-area .pm-poster .pm-print-step svg{width:27mm;height:22mm}" +
+        "#pm-print-area .pm-poster{break-inside:avoid}#pm-print-area .pm-print-note{font-size:10pt}" +
+        "#pm-print-area .pm-print-art img{width:23mm;height:21mm;object-fit:contain;float:right}" +
+        "}";
+      document.head.appendChild(style);
+    }
+    var area = document.createElement("div");
+    area.id = "pm-print-area";
+    if (single) {
+      card = cardById(phases[0].card) || card;
+      var title = phases[0].card && phases[0].card !== plan.card
+        ? phases[0].posterTitle || themePosterTitle(card) : plan.posterTitle || "活動の順番";
+      area.innerHTML = '<section class="pm-poster"><h1>' + posterText(title, plan.ruby) + '</h1>' +
+        printSequence(phases[0], card, plan.ruby) +
+        '<p>困ったら、見本・休憩・別の方法を選べます。</p></section>';
+    } else {
+      area.innerHTML = '<div class="pm-print-art">' + artMarkup(card) + '</div><h1>' + esc(plan.title) + '</h1>' +
+        '<p>' + esc(plan.grade) + " · 目標：" + esc(plan.goal) + '</p>' +
+        (plan.strength ? '<p>強み・好きなこと：' + esc(plan.strength) + '</p>' : "") +
+        (plan.preference ? '<p>本人の希望：' + esc(plan.preference) + '</p>' : "") +
+        phases.map(function (phase) {
+          return '<section class="pm-print-phase"><h2>' + esc(phase.label) + "｜" + esc(phase.focus) +
+            '</h2><p>活動：' + esc(phase.activity) + '</p><p>手掛かり：' + esc(phase.support) + '</p>' +
+            printSequence(phase, cardById(phase.card) || card, plan.ruby) + '<p>先生の言葉：' + esc(phase.teacher) + '</p>' +
+            '<p>難しそうな時：' + esc(phase.ifHard) + '</p><p>振り返り：' + esc(phase.review) + '</p></section>';
+        }).join("") +
+        '<p class="pm-print-note">計画の下書きです。本人の希望、学校の教育課程、安全面を確認してください。個人を特定できる情報がないか確認してから共有してください。</p>';
+    }
+    document.body.appendChild(area);
+    var cleanup = function () {
+      var node = $("pm-print-area");
+      if (node) node.remove();
+      window.removeEventListener("afterprint", cleanup);
+    };
+    window.addEventListener("afterprint", cleanup);
+    try { window.print(); }
+    catch (error) { cleanup(); say("印刷を開けませんでした。ブラウザーの印刷機能をお試しください。"); }
   }
   function saveCurrent() {
     var plan = window.pmCurrentPlan;
