@@ -40,7 +40,7 @@
     var style = document.createElement("style");
     style.id = "planmap-styles";
     style.textContent =
-      ".pm-panel{margin:0 0 16px}.pm-panel .pm-help{font-size:13px;color:#536a6d;line-height:1.65}.pm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.pm-grid .pm-wide{grid-column:1/-1}.pm-field label{display:block;font-size:13px;font-weight:800;margin-bottom:6px}.pm-field textarea,.pm-field input,.pm-field select{width:100%;border:1px solid #cadcd4;border-radius:10px;background:#fff;padding:10px 12px;color:#142c35;font:inherit}.pm-field textarea{min-height:70px;resize:vertical}.pm-plan{margin-top:16px;border:1px solid #d5e4de;border-radius:14px;padding:16px;background:#fff}.pm-plan-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.pm-plan-head h3{margin:0;font-size:17px}.pm-phase{border-top:1px solid #dce5df;padding:14px 0;display:grid;grid-template-columns:minmax(150px,.7fr) 1.3fr;gap:14px}.pm-phase:first-of-type{margin-top:10px}.pm-phase h4{margin:0 0 6px;font-size:15px}.pm-phase p{margin:5px 0;font-size:13px;line-height:1.65;white-space:pre-wrap}.pm-label{font-size:11px;color:#14655f;font-weight:800}.pm-visual{display:flex;align-items:center;gap:7px;margin:10px 0;padding:10px;background:#f1f8f5;border-radius:11px}.pm-visual-step{flex:1;text-align:center;padding:8px 4px;background:white;border:1px solid #c9ddd6;border-radius:9px;min-height:64px}.pm-visual-step b{display:grid;place-items:center;margin:0 auto 4px;width:25px;height:25px;background:#116d65;color:#fff;border-radius:50%;font-size:13px}.pm-visual-step span{font-size:12px;font-weight:800}.pm-visual-arrow{color:#438177;font-weight:900}.pm-cue{border-left:4px solid #d98a4d;background:#fff8ee;padding:10px 12px;border-radius:0 9px 9px 0}.pm-art{display:flex;align-items:center;gap:10px}.pm-art img{width:76px;height:70px;object-fit:contain;border-radius:8px;background:#fbfdfb}.pm-saved{display:grid;gap:8px;margin-top:12px}.pm-saved-item{border:1px solid #dce5df;border-radius:10px;padding:10px 12px;background:#fbfdfb}.pm-saved-item p{margin:4px 0;color:#60717a;font-size:12px}.pm-note{font-size:12px;color:#60717a}.pm-print-only{display:none}@media(max-width:700px){.pm-grid,.pm-phase{grid-template-columns:1fr}.pm-panel{padding:16px}.pm-phase{gap:7px}.pm-visual{gap:4px}.pm-visual-step{min-height:58px;padding:6px 2px}.pm-visual-step span{font-size:11px}}";
+      ".pm-panel{margin:0 0 16px}.pm-panel .pm-help{font-size:13px;color:#536a6d;line-height:1.65}.pm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.pm-grid .pm-wide{grid-column:1/-1}.pm-field label{display:block;font-size:13px;font-weight:800;margin-bottom:6px}.pm-field textarea,.pm-field input,.pm-field select{width:100%;border:1px solid #cadcd4;border-radius:10px;background:#fff;padding:10px 12px;color:#142c35;font:inherit}.pm-field textarea{min-height:70px;resize:vertical}.pm-plan{margin-top:16px;border:1px solid #d5e4de;border-radius:14px;padding:16px;background:#fff}.pm-plan-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.pm-plan-head h3{margin:0;font-size:17px}.pm-phase{border-top:1px solid #dce5df;padding:14px 0;display:grid;grid-template-columns:minmax(150px,.7fr) 1.3fr;gap:14px}.pm-phase:first-of-type{margin-top:10px}.pm-phase h4{margin:0 0 6px;font-size:15px}.pm-phase p{margin:5px 0;font-size:13px;line-height:1.65;white-space:pre-wrap}.pm-label{font-size:11px;color:#14655f;font-weight:800}.pm-editfield{display:block;font-size:12px;font-weight:800;color:#14655f;margin:8px 0}.pm-editfield textarea{display:block;width:100%;border:1px solid #cadcd4;border-radius:8px;background:#fff;padding:8px;font:inherit;font-weight:500;color:#142c35;line-height:1.5;resize:vertical}.pm-visual{display:flex;align-items:center;gap:7px;margin:10px 0;padding:10px;background:#f1f8f5;border-radius:11px}.pm-visual-step{flex:1;text-align:center;padding:8px 4px;background:white;border:1px solid #c9ddd6;border-radius:9px;min-height:64px}.pm-visual-step b{display:grid;place-items:center;margin:0 auto 4px;width:25px;height:25px;background:#116d65;color:#fff;border-radius:50%;font-size:13px}.pm-visual-step span{font-size:12px;font-weight:800}.pm-visual-arrow{color:#438177;font-weight:900}.pm-cue{border-left:4px solid #d98a4d;background:#fff8ee;padding:10px 12px;border-radius:0 9px 9px 0}.pm-art{display:flex;align-items:center;gap:10px}.pm-art img{width:76px;height:70px;object-fit:contain;border-radius:8px;background:#fbfdfb}.pm-saved{display:grid;gap:8px;margin-top:12px}.pm-saved-item{border:1px solid #dce5df;border-radius:10px;padding:10px 12px;background:#fbfdfb}.pm-saved-item p{margin:4px 0;color:#60717a;font-size:12px}.pm-note{font-size:12px;color:#60717a}.pm-print-only{display:none}@media(max-width:700px){.pm-grid,.pm-phase{grid-template-columns:1fr}.pm-panel{padding:16px}.pm-phase{gap:7px}.pm-visual{gap:4px}.pm-visual-step{min-height:58px;padding:6px 2px}.pm-visual-step span{font-size:11px}}";
     document.head.appendChild(style);
   }
   function ensurePanel() {
@@ -54,7 +54,7 @@
     panel.innerHTML =
       '<span class="eyebrow">はじめての計画づくり</span>' +
       '<h2 class="section-title">単元・年間計画と、見せるカードを作る</h2>' +
-      '<p class="pm-help">まず支援カードを1枚選べば、計画のたたき台ができます。気になる所だけ直して使ってください。診断名・検査の点数・氏名は入力しないでください。</p>' +
+      '<p class="pm-help">まず支援カードを1枚選べば、計画のたたき台ができます。各回の「ねらい・活動・先生の言葉」はその場で直せます。診断名・検査の点数・氏名は入力しないでください。</p>' +
       '<div class="pm-grid">' +
       '<div class="pm-field"><label for="pm-scope">作る計画</label><select id="pm-scope"><option value="unit">単元計画（6回）</option><option value="annual">年間の見通し（4期）</option></select></div>' +
       '<div class="pm-field"><label for="pm-card">扱いたい困り・支援テーマ</label><select id="pm-card">' + cardOptions(selected) + '</select></div>' +
@@ -73,6 +73,19 @@
     renderSaved();
     panel.addEventListener("change", function (event) {
       if (event.target && event.target.id === "pm-card") updateGoal();
+    });
+    panel.addEventListener("input", function (event) {
+      var field = event.target && event.target.getAttribute("data-pm-field");
+      var index = event.target && Number(event.target.getAttribute("data-pm-index"));
+      if (!field || !window.pmCurrentPlan || !window.pmCurrentPlan.phases[index]) return;
+      window.pmCurrentPlan.phases[index][field] = event.target.value;
+      if (field === "activity") {
+        var phase = window.pmCurrentPlan.phases[index];
+        phase.visual[2] = shortVisual(event.target.value, phase.visual[2]);
+        var phaseNode = event.target.closest(".pm-phase");
+        var visualStep = phaseNode && phaseNode.querySelectorAll(".pm-visual-step span")[2];
+        if (visualStep) visualStep.textContent = phase.visual[2];
+      }
     });
     panel.addEventListener("click", function (event) {
       var button = event.target.closest("[data-pm]");
@@ -210,6 +223,9 @@
       return source ? '<img src="' + esc(source) + '" alt="支援テーマのイラスト">' : "";
     } catch (error) { return ""; }
   }
+  function phaseField(label, name, value, index, rows) {
+    return '<label class="pm-editfield">' + esc(label) + '<textarea rows="' + rows + '" data-pm-field="' + esc(name) + '" data-pm-index="' + index + '">' + esc(value) + "</textarea></label>";
+  }
   function renderPlan(plan, card, editable) {
     var host = $("pm-preview");
     if (!host || !plan) return;
@@ -220,11 +236,13 @@
       (plan.strength ? '<p><b>強み・好きなこと：</b>' + esc(plan.strength) + '</p>' : "") +
       (plan.preference ? '<p><b>本人の希望：</b>' + esc(plan.preference) + '</p>' : "") + '</div>' +
       plan.phases.map(function (phase, index) {
-        return '<section class="pm-phase"><div><span class="pm-label">' + esc(phase.label) + '</span><h4>' + esc(phase.focus) + '</h4>' +
-          '<p><b>活動：</b>' + esc(phase.activity) + '</p><p><b>手掛かり：</b>' + esc(phase.support) + '</p>' +
+        return '<section class="pm-phase"><div><span class="pm-label">' + esc(phase.label) + '</span>' +
+          (editable ? phaseField("この回のねらい", "focus", phase.focus, index, 2) : '<h4>' + esc(phase.focus) + '</h4>') +
+          (editable ? phaseField("活動", "activity", phase.activity, index, 3) : '<p><b>活動：</b>' + esc(phase.activity) + '</p>') +
+          '<p><b>手掛かり：</b>' + esc(phase.support) + '</p>' +
           '<p><b>振り返る：</b>' + esc(phase.review) + '</p></div><div>' +
           visualMarkup(phase) +
-          '<p class="pm-cue"><span class="pm-label">先生の言葉の例</span><br>' + esc(phase.teacher) + '</p>' +
+          (editable ? phaseField("先生の言葉の例", "teacher", phase.teacher, index, 3) : '<p class="pm-cue"><span class="pm-label">先生の言葉の例</span><br>' + esc(phase.teacher) + '</p>') +
           '<p class="pm-cue"><span class="pm-label">難しそうな時</span><br>' + esc(phase.ifHard) + '</p>' +
           '<p class="pm-note">' + esc(phase.choice) + '</p>' +
           '<button type="button" class="button-light button-small" data-pm="print-current" data-phase-index="' + index + '">この回の掲示カードを印刷</button></div></section>';
