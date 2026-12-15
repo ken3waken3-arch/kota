@@ -3,7 +3,7 @@ const FOUNDATION_RELEASE = "1.8.45";
 const CONSULTATION_RELEASE = "1.8.42";
 const SIGNAL_RELEASE = "1.8.43";
 const PRACTICE_RELEASE = "1.8.47";
-const CACHE_RELEASE = "1.8.50";
+const CACHE_RELEASE = "1.8.51";
 const PLANNER_RELEASE = "1.8.50";
 const SHARED_RELEASE = "1.8.40";
 const CACHE_NAME = `jiritsu-navi-latest-v${CACHE_RELEASE}`;
@@ -20,7 +20,7 @@ const APP_PRACTICE = new URL(`../releases/${PRACTICE_RELEASE}/practice-evidence.
 const APP_SIGNALS = new URL(`../releases/${SIGNAL_RELEASE}/usage-signals.js?v=${SIGNAL_RELEASE}`, self.location.href);
 const APP_SHARED = new URL(`../releases/${SHARED_RELEASE}/shared-ranking.js?v=${SHARED_RELEASE}`, self.location.href);
 const APP_PLANNER = new URL(`../releases/${PLANNER_RELEASE}/lesson-planner.js?v=${PLANNER_RELEASE}`, self.location.href);
-const APP_SHELL = [APP_ENTRY, new URL(`./manifest.webmanifest?v=${RELEASE}`, self.location.href), new URL(`./icon.svg?v=${RELEASE}`, self.location.href), APP_PATCH, APP_LOCATION, APP_CONSULT, APP_UDL, APP_UNITS, APP_LANGUAGE, APP_ARTWORK, APP_FOUNDATION, APP_PRACTICE, APP_SIGNALS, APP_SHARED, APP_PLANNER];
+const APP_SHELL = [new URL("../releases/1.8.51/update-service-worker.js", self.location.href), APP_ENTRY, new URL(`./manifest.webmanifest?v=${RELEASE}`, self.location.href), new URL(`./icon.svg?v=${RELEASE}`, self.location.href), APP_PATCH, APP_LOCATION, APP_CONSULT, APP_UDL, APP_UNITS, APP_LANGUAGE, APP_ARTWORK, APP_FOUNDATION, APP_PRACTICE, APP_SIGNALS, APP_SHARED, APP_PLANNER];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
@@ -48,7 +48,7 @@ async function worksheetResponse(response) {
     ["shared-ranking.js", `../releases/${SHARED_RELEASE}/shared-ranking.js?v=${SHARED_RELEASE}`],
     ["lesson-planner.js", `../releases/${PLANNER_RELEASE}/lesson-planner.js?v=${PLANNER_RELEASE}`],
   ];
-  let updated = html;
+  let updated = html.replace(/<span class="topflag">[\s\S]*?<\/span>/gi, '<span class="topflag">アプリ v1.8.51 · 端末内保存</span>');
   let scripts = "";
   for (const [name, source] of sources) {
     const tag = `<script src="${source}"></script>`;
