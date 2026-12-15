@@ -1,9 +1,9 @@
 const RELEASE = "1.8.38";
 const SIGNAL_RELEASE = "1.8.43";
 const SHARED_RELEASE = "1.8.40";
-const PRACTICE_RELEASE = "1.8.46";
+const PRACTICE_RELEASE = "1.8.47";
 const FOUNDATION_RELEASE = "1.8.45";
-const CACHE_NAME = "jiritsu-navi-github-v62";
+const CACHE_NAME = "jiritsu-navi-github-v63";
 const APP_ENTRY = new URL("./index.html", self.location.href);
 const PATCH_RELEASE_DIR = `./releases/${RELEASE}/`;
 const SAVE_RELEASE_DIR = "./releases/1.8.12/";
