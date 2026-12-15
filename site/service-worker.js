@@ -2,8 +2,9 @@ const RELEASE = "1.8.38";
 const SIGNAL_RELEASE = "1.8.43";
 const SHARED_RELEASE = "1.8.40";
 const PRACTICE_RELEASE = "1.8.47";
+const PLANNER_RELEASE = "1.8.48";
 const FOUNDATION_RELEASE = "1.8.45";
-const CACHE_NAME = "jiritsu-navi-github-v63";
+const CACHE_NAME = "jiritsu-navi-github-v64";
 const APP_ENTRY = new URL("./index.html", self.location.href);
 const PATCH_RELEASE_DIR = `./releases/${RELEASE}/`;
 const SAVE_RELEASE_DIR = "./releases/1.8.12/";
@@ -19,7 +20,8 @@ const APP_FOUNDATION = new URL(`./releases/${FOUNDATION_RELEASE}/learning-founda
 const APP_PRACTICE = new URL(`./releases/${PRACTICE_RELEASE}/practice-evidence.js`, self.location.href);
 const APP_SIGNALS = new URL(`./releases/${SIGNAL_RELEASE}/usage-signals.js`, self.location.href);
 const APP_SHARED = new URL(`./releases/${SHARED_RELEASE}/shared-ranking.js`, self.location.href);
-const APP_SHELL = [APP_ENTRY, new URL(`./manifest.webmanifest?v=${RELEASE}`, self.location.href), new URL(`./icon.svg?v=${RELEASE}`, self.location.href), APP_PATCH, APP_LOCATION, APP_CONSULT, APP_UDL, APP_UNITS, APP_LANGUAGE, APP_ARTWORK, APP_FOUNDATION, APP_PRACTICE, APP_SIGNALS, APP_SHARED];
+const APP_PLANNER = new URL(`./releases/${PLANNER_RELEASE}/lesson-planner.js`, self.location.href);
+const APP_SHELL = [APP_ENTRY, new URL(`./manifest.webmanifest?v=${RELEASE}`, self.location.href), new URL(`./icon.svg?v=${RELEASE}`, self.location.href), APP_PATCH, APP_LOCATION, APP_CONSULT, APP_UDL, APP_UNITS, APP_LANGUAGE, APP_ARTWORK, APP_FOUNDATION, APP_PRACTICE, APP_SIGNALS, APP_SHARED, APP_PLANNER];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
@@ -45,6 +47,7 @@ async function worksheetResponse(response) {
     ["practice-evidence.js", `./releases/${PRACTICE_RELEASE}/practice-evidence.js`],
     ["usage-signals.js", `./releases/${SIGNAL_RELEASE}/usage-signals.js`],
     ["shared-ranking.js", `./releases/${SHARED_RELEASE}/shared-ranking.js`],
+    ["lesson-planner.js", `./releases/${PLANNER_RELEASE}/lesson-planner.js`],
   ];
   let updated = html;
   let scripts = "";
