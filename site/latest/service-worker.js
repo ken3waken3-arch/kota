@@ -48,7 +48,7 @@ async function worksheetResponse(response) {
     ["shared-ranking.js", `../releases/${SHARED_RELEASE}/shared-ranking.js?v=${SHARED_RELEASE}`],
     ["lesson-planner.js", `../releases/${PLANNER_RELEASE}/lesson-planner.js?v=${PLANNER_RELEASE}`],
   ];
-  let updated = html.replace(/<span class="(?:topflag|app-release-flag)"[^>]*>[\s\S]*?<\/span>/gi, "<span class=\"app-release-flag\" style=\"font-size:clamp(10px, 2.8vw, 12px);font-weight:700;color:#115d54;border:1px solid #dce5df;border-radius:99px;padding:7px 12px;background:#fff\">アプリ v1.8.52 · 端末内保存</span>");
+  let updated = html.replace(/<span class="(?:topflag|app-release-flag)"[^>]*>[\s\S]*?<\/span>/gi, "<span class=\"app-release-flag\" style=\"font-size:clamp(10px, 2.8vw, 12px);font-weight:700;color:#115d54;border:1px solid #dce5df;border-radius:99px;padding:7px 12px;background:#fff\">アプリ v1.8.53 · 端末内保存</span>");
   let scripts = "";
   for (const [name, source] of sources) {
     const tag = `<script src="${source}"></script>`;
