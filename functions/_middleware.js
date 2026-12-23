@@ -5,7 +5,8 @@ const PRACTICE_RELEASE = "1.8.57";
 const PLANNER_RELEASE = "1.8.50";
 const FOUNDATION_RELEASE = "1.8.56";
 const WORKER_RELEASE = "1.8.56";
-const DISPLAY_RELEASE = "1.8.57";
+const DISPLAY_RELEASE = "1.8.58";
+const QUICK_RELEASE = "1.8.58";
 const SCRIPT_SOURCES = [
   `/releases/${FEATURE_RELEASE}/worksheet-enhancement.js`,
   "/releases/1.8.12/save-location.js",
@@ -19,6 +20,7 @@ const SCRIPT_SOURCES = [
   "/releases/1.8.43/usage-signals.js",
   `/releases/${RELEASE}/shared-ranking.js`,
   `/releases/${PLANNER_RELEASE}/lesson-planner.js`,
+  `/releases/${QUICK_RELEASE}/quick-class-support.js`,
 ];
 const VERSIONED_WORKER_SCRIPT = `<script src="/releases/${WORKER_RELEASE}/update-service-worker.js"></script>`;
 const SCRIPT_HTML = SCRIPT_SOURCES
@@ -56,6 +58,7 @@ export async function onRequest(context) {
     .on('script[src*="usage-signals.js"]', removeOldEnhancements)
     .on('script[src*="shared-ranking.js"]', removeOldEnhancements)
     .on('script[src*="lesson-planner.js"]', removeOldEnhancements)
+    .on('script[src*="quick-class-support.js"]', removeOldEnhancements)
     .on("body", {
       element(element) {
         element.append(SCRIPT_HTML, { html: true });
