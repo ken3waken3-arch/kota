@@ -102,7 +102,7 @@
     <h2 class="section-title">① 教材をつくる</h2>
     <div class="ws-toolbar">
       <div class="ws-wide"><label class="field-label" for="ws-card">参照する支援カード</label><select class="select" id="ws-card"></select></div>
-      <div><label class="field-label" for="ws-grade">対象学年・ことば</label><select class="select" id="ws-grade"><option value="小学校低学年">小学校低学年</option><option value="小学校高学年">小学校高学年</option><option value="中学生" selected>中学生</option><option value="高校生">高校生</option></select></div>
+      <div><label class="field-label" for="ws-grade">対象</label><select class="select" id="ws-grade"><option value="小学生">小学生</option><option value="中学生" selected>中学生</option><option value="高校生">高校生</option></select><p class="caption ws-grade-help">小学生：短い文・選択肢・○付け中心（書く量は自動で少なめ）。中学生・高校生：自分の言葉で振り返る形にします。</p></div>
       <div><label class="field-label" for="ws-type">教材の形式</label><select class="select" id="ws-type"><option value="auto">自動で選ぶ</option><option value="subject">教科の学び方</option><option value="choice">自分に合う方法を選ぶ</option><option value="emotion">気持ちの温度計</option><option value="steps">3つの手順</option><option value="talk">伝え方・ロールプレイ</option><option value="motor">動きのコツ</option><option value="schedule">見通しと切り替え</option><option value="sensory">感覚・休み方を選ぶ</option><option value="reflect">できたことの振り返り</option></select></div>
       <div><label class="field-label" for="ws-writing">書く量</label><select class="select" id="ws-writing"><option value="light">少なめ（選択・○付け中心）</option><option value="standard" selected>標準（短文を書ける）</option></select></div>
       <div class="ws-wide"><label class="field-label" for="ws-lesson-link">保存した指導計画とつなぐ（任意）</label><select class="select" id="ws-lesson-link"><option value="">指定しない</option></select></div>
@@ -394,8 +394,10 @@ function worksheetSubjectItems(c){
 }
 function worksheetDefault(c,grade,type,writing,linked){
  type=(type==='auto'||!WORK_TYPES[type])?pickWorksheetType(c):type;
- const young=grade==='小学校低学年';
- const beginner=grade==='小学校低学年'||grade==='小学校高学年';
+ const elementary=['小学生','小学校低学年','小学校高学年'].includes(grade);
+ const young=elementary;
+ const beginner=elementary;
+ if(elementary)writing='light';
  const subject=String(c.subject||String(c.area||'').replace(/^教科｜/,'')).trim();
  const subjectMode=type==='subject';
  const helps=(Array.isArray(c.helps)&&c.helps.length?c.helps:['短い手順で試す','別の方法も試す','困ったら相談する']);
@@ -414,8 +416,8 @@ function renderWorksheetChoices(){
  sel.innerHTML=DATA.map(c=>`<option value="${safe(c.id)}">${safe(c.id)} · ${safe(c.title)}</option>`).join('');if(getCard(prev))sel.value=prev;
  const l=$('ws-lesson-link'),old=l.value;l.innerHTML='<option value="">指定しない</option>'+state.lessonPlans.map(p=>`<option value="${safe(p.id)}">${safe(p.created)} · ${safe(p.title)} (${Number(p.minutes)}分)</option>`).join('');if(state.lessonPlans.some(p=>p.id===old))l.value=old;
 }
-function openWorksheetFromCard(){const c=getCard(state.selected);if(!c)return;nav('worksheets');$('ws-card').value=c.id;$('ws-grade').value=(state.grade==='小学生'?'小学校高学年':state.grade);$('ws-lesson-link').value='';generateWorksheet();}
-function openWorksheetFromLesson(p){if(!p)return;nav('worksheets');renderWorksheetChoices();$('ws-card').value=p.card;$('ws-grade').value=p.grade==='小学生'?'小学校高学年':p.grade;$('ws-lesson-link').value=state.lessonPlans.some(x=>x.id===p.id)?p.id:'';const c=getCard(p.card);if(!c)return;state.worksheetDraft=worksheetDefault(c,$('ws-grade').value,$('ws-type').value,$('ws-writing').value,p);renderWorksheetEditor(state.worksheetDraft);$('ws-editor').scrollIntoView({behavior:'smooth',block:'start'});}
+function openWorksheetFromCard(){const c=getCard(state.selected);if(!c)return;nav('worksheets');$('ws-card').value=c.id;$('ws-grade').value=(state.grade==='小学生'||String(state.grade||'').startsWith('小学校')?'小学生':state.grade);$('ws-lesson-link').value='';generateWorksheet();}
+function openWorksheetFromLesson(p){if(!p)return;nav('worksheets');renderWorksheetChoices();$('ws-card').value=p.card;$('ws-grade').value=(p.grade==='小学生'||String(p.grade||'').startsWith('小学校'))?'小学生':p.grade;$('ws-lesson-link').value=state.lessonPlans.some(x=>x.id===p.id)?p.id:'';const c=getCard(p.card);if(!c)return;state.worksheetDraft=worksheetDefault(c,$('ws-grade').value,$('ws-type').value,$('ws-writing').value,p);renderWorksheetEditor(state.worksheetDraft);$('ws-editor').scrollIntoView({behavior:'smooth',block:'start'});}
 function generateWorksheet(){const c=getCard($('ws-card').value);if(!c){toast('支援カードを選んでください');return}const linked=state.lessonPlans.find(p=>p.id===$('ws-lesson-link').value);state.worksheetDraft=worksheetDefault(c,$('ws-grade').value,$('ws-type').value,$('ws-writing').value,linked);renderWorksheetEditor(state.worksheetDraft);$('ws-editor').scrollIntoView({behavior:'smooth',block:'start'});}
 function wsField(label,id,v,rows=2){return `<div><label class="field-label" for="${id}">${safe(label)}</label><textarea class="text-area" id="${id}" rows="${rows}">${safe(v||'')}</textarea></div>`}
 function renderWorksheetEditor(d){if(!d)return;const host=$('ws-editor');host.classList.remove('hide');host.innerHTML=`<div class="panel"><div class="lesson-preview-head"><div><span class="eyebrow">EDIT · PREVIEW · PRINT</span><h2 class="section-title">内容を編集する</h2></div><span class="pill">${safe(WORK_TYPES[d.type]||'教材')}</span></div>
