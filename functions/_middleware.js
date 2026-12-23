@@ -5,8 +5,8 @@ const PRACTICE_RELEASE = "1.8.57";
 const PLANNER_RELEASE = "1.8.50";
 const FOUNDATION_RELEASE = "1.8.56";
 const WORKER_RELEASE = "1.8.56";
-const DISPLAY_RELEASE = "1.8.59";
-const QUICK_RELEASE = "1.8.59";
+const DISPLAY_RELEASE = "1.8.60";
+const QUICK_RELEASE = "1.8.60";
 const SCRIPT_SOURCES = [
   `/releases/${FEATURE_RELEASE}/worksheet-enhancement.js`,
   "/releases/1.8.12/save-location.js",
