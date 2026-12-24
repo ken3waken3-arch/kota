@@ -3,8 +3,8 @@ const FOUNDATION_RELEASE = "1.8.56";
 const CONSULTATION_RELEASE = "1.8.56";
 const SIGNAL_RELEASE = "1.8.43";
 const PRACTICE_RELEASE = "1.8.57";
-const QUICK_RELEASE = "1.8.60";
-const CACHE_RELEASE = "1.8.60";
+const QUICK_RELEASE = "1.8.61";
+const CACHE_RELEASE = "1.8.61";
 const PLANNER_RELEASE = "1.8.50";
 const SHARED_RELEASE = "1.8.40";
 const CACHE_NAME = `jiritsu-navi-latest-v${CACHE_RELEASE}`;
@@ -51,7 +51,7 @@ async function worksheetResponse(response) {
     ["shared-ranking.js", `../releases/${SHARED_RELEASE}/shared-ranking.js?v=${SHARED_RELEASE}`],
     ["lesson-planner.js", `../releases/${PLANNER_RELEASE}/lesson-planner.js?v=${PLANNER_RELEASE}`],
   ];
-  let updated = html.replace(/<span class="(?:topflag|app-release-flag)"[^>]*>[\s\S]*?<\/span>/gi, "<span class=\"app-release-flag\" style=\"font-size:clamp(10px, 2.8vw, 12px);font-weight:700;color:#115d54;border:1px solid #dce5df;border-radius:99px;padding:7px 12px;background:#fff\">アプリ v1.8.60 · 端末内保存</span>");
+  let updated = html.replace(/<span class="(?:topflag|app-release-flag)"[^>]*>[\s\S]*?<\/span>/gi, "<span class=\"app-release-flag\" style=\"font-size:clamp(10px, 2.8vw, 12px);font-weight:700;color:#115d54;border:1px solid #dce5df;border-radius:99px;padding:7px 12px;background:#fff\">アプリ v1.8.61 · 端末内保存</span>");
   let scripts = "";
   for (const [name, source] of sources) {
     const tag = `<script src="${source}"></script>`;
