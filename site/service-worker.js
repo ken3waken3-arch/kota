@@ -3,10 +3,10 @@ const CONSULTATION_RELEASE = "1.8.56";
 const SIGNAL_RELEASE = "1.8.43";
 const SHARED_RELEASE = "1.8.63";
 const PRACTICE_RELEASE = "1.8.57";
-const QUICK_RELEASE = "1.8.62";
+const QUICK_RELEASE = "1.8.64";
 const PLANNER_RELEASE = "1.8.50";
 const FOUNDATION_RELEASE = "1.8.56";
-const CACHE_NAME = "jiritsu-navi-github-v79";
+const CACHE_NAME = "jiritsu-navi-github-v80";
 const APP_ENTRY = new URL("./index.html", self.location.href);
 const PATCH_RELEASE_DIR = `./releases/${RELEASE}/`;
 const SAVE_RELEASE_DIR = "./releases/1.8.12/";
@@ -24,7 +24,7 @@ const APP_QUICK = new URL(`./releases/${QUICK_RELEASE}/quick-class-support.js`, 
 const APP_SIGNALS = new URL(`./releases/${SIGNAL_RELEASE}/usage-signals.js`, self.location.href);
 const APP_SHARED = new URL(`./releases/${SHARED_RELEASE}/shared-ranking.js`, self.location.href);
 const APP_PLANNER = new URL(`./releases/${PLANNER_RELEASE}/lesson-planner.js`, self.location.href);
-const APP_SHELL = [new URL("./releases/1.8.55/update-service-worker.js", self.location.href), APP_ENTRY, new URL(`./manifest.webmanifest?v=${RELEASE}`, self.location.href), new URL(`./icon.svg?v=${RELEASE}`, self.location.href), APP_PATCH, APP_LOCATION, APP_CONSULT, APP_UDL, APP_UNITS, APP_LANGUAGE, APP_ARTWORK, APP_FOUNDATION, APP_PRACTICE, APP_QUICK, APP_SIGNALS, APP_SHARED, APP_PLANNER];
+const APP_SHELL = [new URL("./releases/1.8.64/update-service-worker.js", self.location.href), APP_ENTRY, new URL(`./manifest.webmanifest?v=${RELEASE}`, self.location.href), new URL(`./icon.svg?v=${RELEASE}`, self.location.href), APP_PATCH, APP_LOCATION, APP_CONSULT, APP_UDL, APP_UNITS, APP_LANGUAGE, APP_ARTWORK, APP_FOUNDATION, APP_PRACTICE, APP_QUICK, APP_SIGNALS, APP_SHARED, APP_PLANNER];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
@@ -53,7 +53,7 @@ async function worksheetResponse(response) {
     ["shared-ranking.js", `./releases/${SHARED_RELEASE}/shared-ranking.js`],
     ["lesson-planner.js", `./releases/${PLANNER_RELEASE}/lesson-planner.js`],
   ];
-  let updated = html.replace(/<span class="(?:topflag|app-release-flag)"[^>]*>[\s\S]*?<\/span>/gi, "<span class=\"app-release-flag\" style=\"font-size:clamp(10px, 2.8vw, 12px);font-weight:700;color:#115d54;border:1px solid #dce5df;border-radius:99px;padding:7px 12px;background:#fff\">アプリ v1.8.63 · 端末内保存</span>");
+  let updated = html.replace(/<span class="(?:topflag|app-release-flag)"[^>]*>[\s\S]*?<\/span>/gi, "<span class=\"app-release-flag\" style=\"font-size:clamp(10px, 2.8vw, 12px);font-weight:700;color:#115d54;border:1px solid #dce5df;border-radius:99px;padding:7px 12px;background:#fff\">アプリ v1.8.64 · 端末内保存</span>");
   let scripts = "";
   for (const [name, source] of scriptSources) {
     const tag = `<script src="${source}"></script>`;
