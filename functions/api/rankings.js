@@ -1,6 +1,6 @@
 import { CARD_IDS } from "../shared-card-ids.js";
 
-const MIN_VISIBLE_COUNT = 3;
+const MIN_VISIBLE_COUNT = 1;
 const WINDOW_DAYS = 30;
 const RETENTION_DAYS = 90;
 const MAX_BODY_BYTES = 512;
